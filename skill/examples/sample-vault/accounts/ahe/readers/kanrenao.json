@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "kanrenao",
+  "created": "2026-01-10T10:40:00",
+  "name": "爱看翻车派",
+  "interests": [
+    "一人食",
+    "租房生活"
+  ],
+  "profile": "不做饭，但喜欢看别人做饭出错，好笑就点赞",
+  "concern": "想轻松一下，顺便觉得自己没那么糟",
+  "likes": "自嘲和意外",
+  "voice": "爱用哈哈哈，会接梗",
+  "evidence": [
+    {
+      "noteId": "fail",
+      "commentId": "c1",
+      "quote": "糖当盐哈哈哈哈哈"
+    }
+  ],
+  "status": "active"
+}

@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "leiguo",
+  "created": "2026-01-10T10:40:00",
+  "name": "下班瘫倒派",
+  "interests": [
+    "一人食",
+    "租房生活"
+  ],
+  "profile": "累的时候只看最后能不能吃上，步骤超过三步就划走",
+  "concern": "想知道今晚能不能真的做到",
+  "likes": "承认自己懒的人",
+  "voice": "很短，常常只发两三个字",
+  "evidence": [
+    {
+      "noteId": "rice",
+      "commentId": "c4",
+      "quote": "最后一句看哭了"
+    }
+  ],
+  "status": "active"
+}

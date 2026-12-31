@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "wenliang",
+  "created": "2026-01-10T10:40:00",
+  "name": "先问用量派",
+  "interests": [
+    "一人食",
+    "租房生活"
+  ],
+  "profile": "看到做法先找克数和锅的大小，找不到就先收藏不动手",
+  "concern": "想知道照着做会不会出错",
+  "likes": "写清楚量和时间的步骤",
+  "voice": "客气，爱用语气词",
+  "evidence": [
+    {
+      "noteId": "rice",
+      "commentId": "c1",
+      "quote": "水和米的比例是多少呀"
+    }
+  ],
+  "status": "active"
+}

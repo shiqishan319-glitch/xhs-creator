@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "newyear",
+  "title": "一个人的跨年饭",
+  "body": "没做什么特别的，煮了一锅白菜豆腐。\n\n窗外有人放烟花，锅里咕嘟咕嘟的，我觉得挺好。",
+  "publishedAt": "2026-01-01T00:20:00",
+  "tags": [
+    "一人食",
+    "租房做饭"
+  ],
+  "url": "",
+  "metrics": {
+    "likes": 310,
+    "collects": 42,
+    "comments": 21,
+    "shares": 12
+  },
+  "comments": [
+    {
+      "id": "c1",
+      "text": "新年快乐",
+      "likes": 5,
+      "role": "reader"
+    },
+    {
+      "id": "c2",
+      "text": "挺好的",
+      "likes": 2,
+      "role": "reader"
+    }
+  ]
+}

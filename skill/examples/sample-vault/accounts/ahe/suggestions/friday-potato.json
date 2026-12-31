@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "friday-potato",
+  "created": "2026-01-10T11:50:00",
+  "draft": "friday",
+  "target": "selection",
+  "find": "洋葱等土豆边角变软再放，不然就化没了。",
+  "body": "洋葱等土豆能用筷子扎进去再放，不然就化没了。",
+  "why": "先问用量派不知道「边角变软」是多软，换成一个动手就能判断的办法。你平时不是这么试的话就别用。",
+  "facts": [],
+  "sources": [],
+  "status": "open"
+}

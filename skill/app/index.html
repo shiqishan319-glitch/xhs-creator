@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小红书创作助手</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23c62f46'/%3E%3Ctext x='16' y='22' font-size='17' font-weight='700' text-anchor='middle' fill='%23fff'%3E薯%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --accent:#c62f46; --accent-2:#ac253b; --accent-soft:#fff1f3; --accent-line:#f3bbc5; --accent-ink:#9e243b;
+  --ink:#302a2c; --ink-2:#4f474a; --sub:#71696c; --line:#ece5e7; --line-2:#d9cfd2; --bg:#faf8f9; --card:#fff; --soft:#f5f2f3;
+  --quote:#f0f6fa; --quote-line:#c8dce8; --quote-ink:#42657b;          /* 蓝：依据和原话 */
+  --tip:#fff9e8; --tip-line:#e5d59d; --tip-ink:#796021;                /* 黄：建议 */
+  --warm:#f7ebe0; --warm-2:#ecd6bf; --warm-3:#bd8259; --warm-ink:#8a512d;
+  --high:#fff1f3; --high-line:#dc8192; --low:#f2f7f3; --low-line:#b1cbb9; --low-ink:#38694a;   /* 高红低绿 */
+  --font:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-family:var(--font); font-size:14px; color:var(--ink); background:var(--bg); color-scheme:light;
+}
+*{box-sizing:border-box} body{margin:0;min-width:320px;line-height:1.7;-webkit-font-smoothing:antialiased} [hidden]{display:none!important}
+h1,h2,h3,h4,p,ul,ol,blockquote,figure{margin:0} ul,ol{padding-left:1.35em} li+li{margin-top:6px}
+button,select,textarea,input{font:inherit;color:inherit}
+button{min-height:34px;padding:5px 13px;border:1px solid var(--line-2);border-radius:9px;background:#fff;font-weight:500;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+button:hover:enabled{background:var(--soft);border-color:#b9abb0} button:disabled{opacity:.5;cursor:default}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff} button.primary:hover:enabled{background:var(--accent-2);border-color:var(--accent-2)}
+button.quiet{border-color:transparent;background:none;color:var(--sub)} button.quiet:hover:enabled{background:var(--soft);color:var(--ink)}
+button.ai{border-color:var(--accent-line);color:var(--accent-ink);background:#fff} button.ai:hover:enabled{background:var(--accent-soft);border-color:#dc8192}
+button.ai::before{content:"✦";margin-right:6px;font-size:12px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:var(--quote-ink)}
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{max-width:1080px;margin:auto;padding:12px 20px 0;display:flex;align-items:center;gap:12px}
+.logo{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--accent);color:#fff;font-weight:700;flex:none}
+.brand{font-weight:650;font-size:15px;white-space:nowrap} .bar .sp{flex:1}
+select{min-height:34px;max-width:220px;padding:4px 30px 4px 11px;border:1px solid var(--line-2);border-radius:9px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 6 8 10.5 12.5 6' fill='none' stroke='%2371696c' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 9px center/14px;appearance:none;cursor:pointer;text-overflow:ellipsis}
+.live{display:flex;align-items:center;gap:6px;color:var(--sub);font-size:12px;white-space:nowrap} .live i{width:7px;height:7px;border-radius:50%;background:#7fae8f} .live.off{color:var(--accent-ink)} .live.off i{background:var(--accent)}
+.tabs{max-width:1080px;margin:auto;padding:8px 14px 0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none} .tabs::-webkit-scrollbar{display:none}
+.tabs button{border:0;border-radius:8px 8px 0 0;background:none;padding:7px 12px 10px;color:var(--sub);white-space:nowrap;position:relative;flex:none}
+.tabs button:hover{color:var(--ink);background:var(--soft)} .tabs button[aria-selected=true]{color:var(--accent-ink);font-weight:600}
+.tabs button[aria-selected=true]::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:2.5px;border-radius:3px 3px 0 0;background:var(--accent)} .tabs small{margin-left:4px;font-size:11px;opacity:.75;font-weight:400}
+main{max-width:1080px;margin:auto;padding:22px 20px 80px}
+.head{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-bottom:18px} .head h1{font-size:21px;line-height:1.4;font-weight:650} .head p{color:var(--sub);font-size:13px} .head .sp{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;min-width:0;overflow-wrap:anywhere} .card+.card{margin-top:14px}
+.card h2{font-size:16px;font-weight:600;line-height:1.5} .muted{color:var(--sub);font-size:13px} .tiny{font-size:12px;color:var(--sub)}
+.grid{display:grid;gap:14px} .g2{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))} .g2>.card+.card,.grid>.card+.card{margin-top:0}
+.sec{padding-top:18px;margin-top:18px;border-top:1px solid var(--line)} .sec>h2,.sect{display:flex;align-items:center;gap:9px;margin-bottom:12px;font-size:16px;font-weight:600}
+.ico{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--warm);color:var(--warm-ink);font-size:13px;flex:none} .ico.r{background:#fbe3e8;color:var(--accent-ink)} .ico.b{background:#e2edf4;color:var(--quote-ink)} .ico.y{background:#fbf0cc;color:var(--tip-ink)} .ico.g{background:#e3eee6;color:var(--low-ink)}
+.chips{display:flex;flex-wrap:wrap;gap:7px} .chip{padding:2px 10px;border-radius:999px;background:var(--warm);color:var(--warm-ink);font-size:12.5px} .chip.n{background:var(--soft);color:var(--sub)} .chip.r{background:var(--accent-soft);color:var(--accent-ink)}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+/* 概览 */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px} .stats .card{padding:14px 16px;margin:0} .stats b{display:block;font-size:23px;line-height:1.35;font-weight:650;font-variant-numeric:tabular-nums}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px} .steps button{display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:11px 14px;border-color:var(--line);border-radius:12px;text-align:left;line-height:1.55} .steps button:hover{transform:translateY(-1px)} .steps b{font-weight:600} .steps small{color:var(--sub)} .steps .now{background:var(--accent-soft);border-color:var(--accent-line)} .steps .now small{color:var(--accent-ink)}
+.trend{display:flex;flex-direction:column} .plot{position:relative;flex:1 0 190px;margin:14px 0 24px;border-bottom:1px solid var(--line-2);display:flex;align-items:flex-end;gap:3px} .plot button{flex:1 1 0;min-width:0;min-height:0;height:100%;padding:0;border:0;background:none;display:flex;align-items:flex-end;border-radius:4px} .plot button:hover{background:var(--soft)} .plot span{display:block;width:100%;max-width:26px;margin:auto auto 0;border-radius:4px 4px 0 0;background:var(--warm-2)} .plot .top span{background:var(--warm-3)} .plot time{position:absolute;bottom:-23px;font-size:11.5px;color:var(--sub)}
+.toplist{display:grid;gap:2px} .toplist button{display:flex;align-items:center;gap:12px;padding:8px;border:0;text-align:left;border-radius:10px;font-weight:400;min-width:0} .toplist img,.toplist .ph{width:42px;height:54px;object-fit:cover;border-radius:7px;flex:none;border:1px solid var(--line);background:var(--soft)} .toplist b{font-weight:600;display:block;line-height:1.5}
+/* 笔记 */
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr));gap:14px} .note{display:flex;flex-direction:column;padding:0;border-color:var(--line);border-radius:13px;overflow:hidden;text-align:left;font-weight:400;background:#fff} .note:hover:enabled{background:#fff;transform:translateY(-2px);box-shadow:0 8px 18px rgb(38 24 28/7%)} .note img,.note .ph{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 30%;display:grid;place-items:center;background:var(--soft);color:var(--sub);font-size:12px;border-bottom:1px solid var(--line)} .note>div{padding:11px 13px 13px} .note b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:3.2em;line-height:1.6;font-weight:600}
+.met{display:flex;flex-wrap:wrap;gap:2px 11px;margin-top:6px;color:var(--sub);font-size:12px;font-variant-numeric:tabular-nums} .met span{white-space:nowrap}
+/* 依据 */
+.claim+.claim{margin-top:16px} details>summary{list-style:none;cursor:pointer} summary::-webkit-details-marker{display:none}
+.ev{margin-top:7px} .ev>summary,.fold>summary{display:inline-flex;align-items:center;gap:5px;padding:1px 11px 1px 8px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--sub);font-size:12px} .ev>summary::before,.fold>summary::before{content:"›";font-size:15px;line-height:1;transition:transform .15s} .ev[open]>summary::before,.fold[open]>summary::before{transform:rotate(90deg)} .ev>summary:hover,.fold>summary:hover{color:var(--ink);background:var(--soft)} .ev[open]>summary{background:var(--quote);border-color:var(--quote-line);color:var(--quote-ink)}
+blockquote{margin-top:8px;padding:8px 13px;border-left:3px solid var(--quote-line);background:var(--quote);border-radius:0 9px 9px 0} blockquote button{display:inline;min-height:0;padding:0;border:0;background:none!important;color:var(--quote-ink);font-size:12px;font-weight:400;text-align:left} blockquote button:hover{text-decoration:underline}
+.tip{padding:12px 15px;border-left:3px solid var(--tip-line);background:var(--tip);border-radius:0 10px 10px 0} .tip+.tip{margin-top:10px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px} .cmp>div{padding:11px 14px;border-radius:11px;background:var(--high);border-left:3px solid var(--high-line)} .cmp>div:last-child{background:var(--low);border-color:var(--low-line)} .cmp h3{font-size:12.5px;font-weight:600;color:var(--accent-ink)} .cmp>div:last-child h3{color:var(--low-ink)} .cmp button{display:flex;justify-content:space-between;gap:12px;width:100%;padding:7px 0 0;border:0;background:none!important;text-align:left;font-weight:400} .cmp button:hover span{text-decoration:underline} .cmp b{font-variant-numeric:tabular-nums}
+.toc{position:sticky;top:89px;z-index:5;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:14px -8px 0;padding:7px 4px;background:rgba(255,255,255,.95);border-bottom:1px solid var(--line)} .toc::-webkit-scrollbar{display:none} .toc button{min-height:28px;padding:2px 10px;border:0;border-radius:999px;color:var(--sub);font-size:13px;flex:none} [data-toc]{scroll-margin-top:142px}
+.titleparts{display:flex;flex-wrap:wrap;gap:8px} .titleparts span{padding:6px 11px;border-radius:9px;background:var(--quote);color:var(--ink);line-height:1.5} .titleparts small{display:block;color:var(--quote-ink);font-size:12px}
+/* 读者 */
+.reader{display:flex;flex-direction:column;gap:11px} .who{display:flex;align-items:center;gap:11px} .who svg{border-radius:12px;flex:none} .who b{font-size:15.5px;font-weight:600;display:block;line-height:1.4}
+.want{padding:9px 12px;border-radius:10px;background:color-mix(in srgb,var(--tint,#eee) 55%,#fff)} .want small{display:block;color:var(--sub);font-size:12px} .reader .foot{margin-top:auto;padding-top:4px;display:flex;gap:8px;flex-wrap:wrap}
+/* 试读 */
+.list{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px} .list button{flex:none;max-width:260px;padding:8px 13px;border-color:var(--line);text-align:left;line-height:1.5;border-radius:11px} .list button span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .list button small{color:var(--sub);font-weight:400} .list [aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent-ink)}
+.msg{display:flex;gap:11px;margin-top:16px} .msg>svg,.msg>.me{width:36px;height:36px;border-radius:11px;flex:none} .msg>.me{display:grid;place-items:center;background:var(--accent);color:#fff;font-size:13px} .msg .b{display:inline-block;margin-top:3px;padding:9px 14px;border-radius:4px 14px 14px 14px;background:color-mix(in srgb,var(--tint,#eee) 60%,#fff);white-space:pre-wrap} .msg.a{flex-direction:row-reverse;text-align:right} .msg.a .b{border-radius:14px 4px 14px 14px;background:var(--accent-soft);text-align:left} .msg .q{color:var(--sub);font-style:normal;margin-top:4px} .msg .n{font-weight:600} .msg .n small{margin-left:7px;color:var(--sub);font-weight:400} .divide{margin:24px 0 4px;text-align:center;color:var(--sub);font-size:12.5px}
+.pv{display:grid;gap:12px;margin-top:14px} .pv div{display:flex;gap:10px;align-items:baseline} .pv .chip{flex:none}
+/* 写作 */
+.write{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start} .write>*{margin:0!important}
+.edit input{width:100%;border:0;padding:0;font-size:18px;font-weight:650;background:none;outline:none} .edit textarea{display:block;width:100%;min-height:52vh;margin-top:12px;padding:14px 0 0;border:0;border-top:1px solid var(--line);resize:vertical;background:none;outline:none;line-height:1.95} .edit .foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
+.sug{border:1px solid var(--tip-line);background:#fffdf6;border-radius:13px;padding:14px 16px;margin-bottom:12px;overflow-wrap:anywhere} .sug h3{font-size:14px;font-weight:600} .sug .t{margin:10px 0;max-height:300px;overflow:auto;white-space:pre-wrap;padding-right:6px} .sug del{display:block;color:var(--sub);white-space:pre-wrap} .sug ins{display:block;margin-top:6px;text-decoration:none;white-space:pre-wrap;background:#fbf0cc;border-radius:7px;padding:5px 9px} .sug .foot{display:flex;gap:8px}
+.tp{display:flex;gap:14px;justify-content:space-between;align-items:flex-start;padding:15px 0;border-top:1px solid var(--line)} .tp:first-of-type{border-top:0} .tp>div:first-child{min-width:0} .tp b{font-weight:600} .tp .row{flex:none}
+.empty{padding:44px 24px;text-align:center;border:1px dashed var(--line-2);border-radius:14px;color:var(--sub);background:#fff} .empty b{display:block;color:var(--ink);font-size:16px;font-weight:600;margin-bottom:4px} .empty button{margin-top:16px}
+.warn{margin-bottom:14px;padding:10px 14px;border:1px solid var(--accent-line);border-radius:10px;background:var(--accent-soft);color:var(--accent-ink)}
+dialog{width:min(720px,calc(100vw - 28px));max-height:88vh;padding:0;border:1px solid var(--line);border-radius:16px;color:var(--ink);box-shadow:0 24px 80px #302a2c33} dialog::backdrop{background:#302a2c66} .dlg{padding:20px 24px 26px;overflow-wrap:anywhere} .dlg .top{position:sticky;top:0;display:flex;justify-content:space-between;gap:16px;align-items:flex-start;background:#fff;padding:18px 24px 12px;border-bottom:1px solid var(--line)} .dlg.p{padding-top:14px} dialog h2{font-size:18px;line-height:1.5}
+.pics{display:flex;gap:10px;overflow-x:auto;margin:12px 0;padding-bottom:6px} .pics img{height:300px;max-width:100%;border-radius:10px;border:1px solid var(--line)} .body{white-space:pre-wrap;line-height:1.9;margin:12px 0} .cm{padding:9px 0;border-top:1px solid var(--line)}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);padding:10px 18px;border-radius:11px;background:#302a2c;color:#fff;opacity:0;pointer-events:none;transition:.2s;z-index:99;max-width:calc(100vw - 32px)} #toast.on{opacity:1;transform:translate(-50%,0)}
+.sk{border-radius:12px;background:linear-gradient(100deg,#eeeaeb 35%,#f8f6f7 50%,#eeeaeb 65%) 0 0/220% 100%;animation:sk 1.5s infinite linear} @keyframes sk{to{background-position:-220% 0}}
+@media(max-width:760px){.write{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.edit textarea{min-height:40vh}.write aside{order:-1}}
+@media(max-width:560px){main{padding:16px 14px 70px}.bar{padding:10px 14px 0}.brand{display:none}.steps{gap:6px}.steps button{padding:9px 8px;align-items:center;text-align:center}.steps small{font-size:11px}.cmp{grid-template-columns:1fr}.card{padding:15px}.tp{flex-direction:column}.live span{display:none}.pics img{height:230px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar"><div class="logo" aria-hidden="true">薯</div><div class="brand">小红书创作助手</div><div class="sp"></div>
+    <div class="live" id="live" role="status"><i></i><span>已连接</span></div><select id="acc" aria-label="当前账号" hidden></select></div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+</header>
+<main id="main"><div class="sk" style="height:84px;margin-bottom:14px"></div><div class="sk" style="height:320px"></div></main>
+<dialog id="dlg" aria-label="详情"></dialog>
+<div id="toast" role="status"></div>
+<script>
+'use strict'
+const TOKEN=document.querySelector('meta[name="xhs-token"]')?.content||''
+const $=id=>document.getElementById(id)
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const num=n=>typeof n==='number'?n.toLocaleString('zh-CN'):'—'
+const day=s=>s?String(s).slice(0,10).replaceAll('-','/'):''
+const arr=v=>Array.isArray(v)?v:[]
+const newest=l=>[...arr(l)].sort((a,b)=>String(b.created||'').localeCompare(String(a.created||''))||b.id.localeCompare(a.id))
+const store={get(k){try{return localStorage.getItem('xhs.'+k)}catch{return null}},set(k,v){try{localStorage.setItem('xhs.'+k,v)}catch{}}}
+const TABS=[['home','概览'],['notes','笔记'],['report','诊断'],['readers','读者'],['panel','试读'],['write','写作']]
+let CFG={},ACCS=[],D=null,S={tab:TABS.some(t=>t[0]===location.hash.slice(1))?location.hash.slice(1):'home',sort:'new',report:null,panel:null,draft:null}
+const REFS=new Map()   // 引用按钮 → 笔记，避免把数据塞进属性
+
+/* ---------- 读写 ---------- */
+async function get(url){const r=await fetch(url);if(!r.ok)throw Object.assign(new Error(r.status),{status:r.status});return r.json()}
+async function put(rel,data,base){
+  const r=await fetch('/vault/'+rel,{method:'PUT',headers:{'X-Token':TOKEN,'Content-Type':'application/json',...(base!=null?{'X-Base':base}:{})},body:JSON.stringify(data)})
+  const out=await r.json().catch(()=>({}))
+  if(r.status===409)throw Object.assign(new Error('changed'),{conflict:out})
+  if(!r.ok)throw new Error(r.status===403?'网页口令过期了，请刷新页面':'没有保存成功')
+  return out
+}
+const A=()=>`accounts/${CFG.current}/`
+const save=async(kind,obj)=>{const rel=`${kind}/${obj.id}.json`,out=await put(A()+rel,obj,D.versions[rel]??'');D.versions[rel]=out.version;const i=D[kind].findIndex(x=>x.id===obj.id);if(i<0)D[kind].push(obj);else D[kind][i]=obj}
+async function trash(kind,id){const r=await fetch(`/vault/${A()}${kind}/${id}.json`,{method:'DELETE',headers:{'X-Token':TOKEN}});if(!r.ok)throw new Error('没有删除成功')}
+let busy=false
+async function sync(force){
+  if(busy)return;busy=true
+  try{
+    const cfg=await get('/vault/config.json'),names=(await get('/vault/accounts')).filter(x=>x.dir).map(x=>x.name).filter(n=>/^[A-Za-z0-9_-]{1,64}$/.test(n))
+    const cur=names.includes(cfg.current)?cfg.current:names[0]||'',changed=cur!==CFG.current||names.join()!==ACCS.map(a=>a.id).join()
+    CFG={...cfg,current:cur}
+    if(changed){D=null;ACCS=await Promise.all(names.map(async id=>({id,name:(await get(`/vault/accounts/${id}/account.json`).catch(()=>({}))).name||id})));accounts()}
+    if(cur){const b=await get(`/bundle/${cur}?rev=${D&&!force?D.rev:''}`);if(!b.same){D=b;onData()}}
+    else if(D!==false){D=false;draw()}
+    online(true)
+  }catch(e){online(false)}finally{busy=false}
+}
+function online(ok){const el=$('live');if(el.classList.contains('off')===ok){el.classList.toggle('off',!ok);el.querySelector('span').textContent=ok?'已连接':'连接中断，请让 AI 重新打开网页'}}
+function accounts(){const s=$('acc');s.hidden=ACCS.length<1;s.innerHTML=ACCS.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');s.value=CFG.current}
+$('acc').onchange=async e=>{await flush();try{const c=await get('/vault/config.json');await put('config.json',{...c,current:e.target.value})}catch(x){toast(x.message)}Object.assign(S,{report:null,panel:null,draft:null});sync(true)}
+function onData(){   // 正在打字时不重画编辑区，只更新旁边的建议
+  if(S.tab==='write'&&S.draft&&ED&&D.drafts.some(d=>d.id===S.draft)){const d=D.drafts.find(d=>d.id===S.draft)
+    if(!ED.dirty){if(d.title!==ED.title||d.body!==ED.body)return draw();ED.base=D.versions[`drafts/${d.id}.json`]}$('sugs').innerHTML=suggestions(d);tabs();return}
+  draw()
+}
+
+/* ---------- 小零件 ---------- */
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();const y=document.execCommand('copy');a.remove();toast(y?ok:'浏览器不让复制，请手动选中')}}
+const ai=(label,text,cls='ai')=>`<button class="${cls}" data-ai="${esc(text)}" title="复制这句话，粘贴到左边的对话里">${esc(label)}</button>`
+const noteOf=id=>D.notes.find(n=>n.id===id)
+const pics=id=>arr(D.media[id]).map(f=>`/vault/${A()}media/${encodeURIComponent(id)}/${encodeURIComponent(f)}`)
+const cover=(id,ph='')=>pics(id)[0]?`<img src="${esc(pics(id)[0])}" alt="" loading="lazy">`:`<span class="ph">${ph}</span>`
+const total=n=>['likes','collects','comments','shares'].reduce((s,k)=>s+(+n.metrics?.[k]||0),0)
+const mets=n=>`<div class="met"><span>赞 ${num(n.metrics?.likes)}</span><span>藏 ${num(n.metrics?.collects)}</span><span>评 ${num(n.metrics?.comments)}</span><span>转 ${num(n.metrics?.shares)}</span></div>`
+function quote(r){const n=noteOf(r.noteId),k='q'+REFS.size;REFS.set(k,r.noteId);return `<blockquote>${esc(r.quote)}<br><button data-ref="${k}">${r.commentId?'读者评论 · ':''}《${esc(n?.title||'这篇笔记已不在库里')}》</button></blockquote>`}
+const evidence=l=>arr(l).length?`<details class="ev"><summary>看原句 · ${l.length} 处</summary>${l.map(quote).join('')}</details>`:''
+const claim=x=>`<div class="claim"><p>${esc(x.text)}</p>${evidence(x.evidence)}</div>`
+const empty=(t,p,b='')=>`<div class="empty"><b>${t}</b>${p}<div>${b}</div></div>`
+const head=(t,p='',b='')=>`<div class="head"><div><h1>${esc(t)}</h1>${p?`<p>${p}</p>`:''}</div><div class="sp"></div>${b}</div>`
+/* 头像：只由编号决定，不代表读者的真实样貌 */
+const AV={background:['#f6dde3','#f7e3c9','#efdfe5','#f6e1d9','#d9ede8','#e4e9dc','#f4e9da','#efe4dc','#f4d5d4','#e9e4da'],hairColor:['#3d3437','#69453f','#875241','#5e5146','#955469','#425b50'],clothingColor:['#af3f56','#8f4f60','#9c6240','#4e7966','#716355','#b26145'],
+head:['M13 20Q13 9 24 9Q35 9 35 20V23Q35 34 24 34Q13 34 13 23Z','M13 16Q13 10 19 10H29Q35 10 35 16V27Q35 34 28 34H20Q13 34 13 27Z','M13 18Q13 9 24 9Q35 9 35 18L33 27Q30 34 24 35Q18 34 15 27Z'],
+hair:['M12 21Q10 7 24 7Q38 7 36 18Q27 19 21 13Q18 19 12 21Z','M12 18Q11 7 24 7Q37 7 36 18L32 14L27 16L21 14L16 17Z','M12 19Q8 15 12 11Q11 6 17 7Q20 3 24 7Q29 3 32 8Q39 8 37 14Q39 19 34 20L31 15Q27 18 24 14Q20 18 17 14Z','M11 24V17Q11 6 24 6Q37 6 37 17V25L33 20V15Q26 16 21 12Q18 17 15 18V25Z','M12 21Q10 7 24 7Q38 7 36 21L32 17Q27 15 24 11Q21 15 16 17Z','M12 20Q9 12 15 10Q14 5 20 7Q24 1 30 7Q39 9 36 21L32 15Q25 18 19 14L16 20Z'],
+eyes:['dots','smile','glasses'],mouth:['M20.5 28Q24 32 27.5 28','M21 28.5Q24 30 27 28.5','M21 29Q25 30 27 27.5','M22.5 29H25.5']}
+function hash(id,d){let h=2166136261;for(const c of `${id.length}:${id}:${d}`)h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>16;h=Math.imul(h,0x7feb352d);h^=h>>>15;h=Math.imul(h,0x846ca68b);return(h^(h>>>16))>>>0}
+const pick=(id,d)=>AV[d][hash(String(id),d)%AV[d].length], tint=id=>`--tint:${pick(id,'background')}`
+function avatar(id,s=40){const h=pick(id,'hairColor'),e=pick(id,'eyes')
+  return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="${pick(id,'background')}"/><path d="M5 48Q7 34 19 34H29Q41 34 43 48Z" fill="${pick(id,'clothingColor')}"/><path d="M19 35Q24 41 29 35" fill="none" stroke="#fffaf0" stroke-width="1.8"/><path d="M20 30h8v5q-4 4-8 0Z" fill="#f3dfcf"/><path d="${pick(id,'head')}" fill="#fffaf0"/><path d="${pick(id,'hair')}" fill="${h}"/>${e==='smile'?'<path d="M17.5 23Q19.5 19 21.5 23M26.5 23Q28.5 19 30.5 23" fill="none" stroke="#3d3437" stroke-width="1.5" stroke-linecap="round"/>':`<circle cx="19.5" cy="22" r="1.3" fill="#3d3437"/><circle cx="28.5" cy="22" r="1.3" fill="#3d3437"/>${e==='glasses'?`<g fill="none" stroke="${h}" stroke-width="1.3"><circle cx="19.5" cy="22" r="4"/><circle cx="28.5" cy="22" r="4"/><path d="M23.5 21.5h1"/></g>`:''}`}<path d="${pick(id,'mouth')}" fill="none" stroke="#945e65" stroke-width="1.4" stroke-linecap="round"/></svg>`}
+
+/* ---------- 各页 ---------- */
+const V={
+home(){
+  const n=D.notes,a=D.account,act=D.readers.filter(r=>r.status==='active').length,tests=D.panels.length,w=D.drafts.length
+  const steps=[['notes','笔记',n.length,'篇','导入'],['report','诊断',D.reports.length,'份','去诊断'],['readers','读者',act,'位','去收录'],['panel','试读',tests,'次','去试读'],['write','写作',w,'篇稿子','去写']],now=steps.findIndex(s=>!s[2])
+  const dated=n.filter(x=>x.publishedAt).sort((x,y)=>x.publishedAt.localeCompare(y.publishedAt)).slice(-40),top=[...n].sort((x,y)=>total(y)-total(x)).slice(0,5),ids=new Set(top.map(x=>x.id)),max=Math.max(1,...dated.map(total))
+  return head(a.name||'我的账号',esc(a.positioning||''))
+  +`<div class="steps">${steps.map((s,i)=>`<button data-tab="${s[0]}" class="${i===now?'now':''}"><b>${s[1]}</b><small>${s[2]?`${s[2]} ${s[3]}`:i===now?'下一步':s[4]}</small></button>`).join('')}</div>`
+  +`<div class="stats">${[['粉丝',a.followers],['获赞与收藏',a.likesAndCollects],['已导入笔记',n.length],['已导入评论',n.reduce((s,x)=>s+arr(x.comments).length,0)]].map(x=>`<div class="card"><span class="muted">${x[0]}</span><b>${num(x[1])}</b></div>`).join('')}</div>`
+  +(n.length?`<div class="grid g2"><section class="card trend"><h2>互动随发布时间</h2><p class="muted">每根柱子是一篇，高度是赞、藏、评、转之和；深色是互动最高的几篇</p>${dated.length?`<div class="plot">${dated.map(x=>`<button data-note="${esc(x.id)}" class="${ids.has(x.id)?'top':''}" title="${esc(`${x.title}\n${day(x.publishedAt)} · 互动 ${num(total(x))}`)}" aria-label="${esc(`${x.title}，互动 ${total(x)}`)}"><span style="height:${Math.max(1.5,total(x)/max*100)}%"></span></button>`).join('')}<time style="left:0">${day(dated[0].publishedAt).slice(0,7)}</time><time style="right:0">${day(dated.at(-1).publishedAt).slice(0,7)}</time></div>`:'<p class="muted">笔记没有发布日期，画不出趋势。</p>'}</section>
+    <section class="card"><h2 style="margin-bottom:8px">高互动笔记</h2><div class="toplist">${top.map(x=>`<button data-note="${esc(x.id)}">${cover(x.id)}<span><b>${esc(x.title)}</b><span class="tiny">赞 ${num(x.metrics?.likes)} · 藏 ${num(x.metrics?.collects)} · 评 ${num(x.metrics?.comments)}</span></span></button>`).join('')}</div></section></div>`:noNotes())
+},
+notes(){
+  if(!D.notes.length)return noNotes()
+  const l=[...D.notes].sort((x,y)=>S.sort==='top'?total(y)-total(x):String(y.publishedAt||'').localeCompare(String(x.publishedAt||'')))
+  return head('我的笔记',`${l.length} 篇`,`<select id="sort" aria-label="排序"><option value="new">最新发布</option><option value="top" ${S.sort==='top'?'selected':''}>互动最高</option></select>${ai('导入更多','用小红书创作助手，帮我导入更多笔记')}`)
+  +`<div class="notes">${l.map(n=>`<button class="note" data-note="${esc(n.id)}">${cover(n.id,'没有封面')}<div><b>${esc(n.title)}</b>${mets(n)}<span class="tiny">${day(n.publishedAt)}</span></div></button>`).join('')}</div>`
+},
+report(){
+  const l=newest(D.reports),r=l.find(x=>x.id===S.report)||l[0]
+  const ask=ai('让 AI 诊断最近 10 篇','用小红书创作助手，诊断一下我最近 10 篇笔记','ai')
+  if(!r)return empty('还没有诊断报告','AI 会读你选的笔记，说清你好在哪里、下一篇可以怎么写，每个判断都附上原句。',D.notes.length?ask:'')
+  const inScope=arr(r.scope?.noteIds).map(noteOf).filter(Boolean),rank=[...inScope].sort((a,b)=>total(b)-total(a)),half=Math.min(2,Math.floor(rank.length/2))
+  const sec=(k,i,c,t,h)=>h?`<section class="sec" data-toc="${k}"><h2><span class="ico ${c}">${i}</span>${t}</h2>${h}</section>`:''
+  const cmp=(t,x)=>`<div><h3>${t}</h3>${x.map(n=>`<button data-note="${esc(n.id)}"><span>${esc(n.title)}</span><b>${num(total(n))}</b></button>`).join('')}</div>`
+  const body=[sec('印象','✦','r','这个账号给人的印象',r.summary?claim(r.summary)+(arr(r.keywords).length?`<div class="chips" style="margin-top:12px">${r.keywords.map(k=>`<span class="chip">${esc(k)}</span>`).join('')}</div>`:''):''),
+    sec('表现','▥','','历史笔记表现',half?`<div class="cmp">${cmp('互动较高',rank.slice(0,half))}${cmp('互动较低',rank.slice(-half).reverse())}</div><p class="tiny" style="margin-top:8px">高低还受发布时间、话题和推流影响，不等于写得好坏。</p>`:''),
+    sec('优势','↗','','值得继续放大的优势',arr(r.strengths).map(claim).join('')),
+    sec('方向','◎','r','内容方向',arr(r.directions).map(claim).join('')),
+    sec('写法','❝','b','你的表达方式',arr(r.titles).map(t=>`<div class="claim"><p class="muted">标题：${esc(noteOf(t.noteId)?.title||'')}</p><div class="titleparts" style="margin-top:7px">${arr(t.parts).map(p=>`<span>${esc(p.text)}<small>${esc(p.role)}</small></span>`).join('')}</div></div>`).join('')
+      +arr(r.expressions).map(x=>`<div class="claim"><p><b>${esc(x.kind)}</b>　${esc(x.technique)}</p>${x.application?`<p class="muted">适合用在：${esc(x.application)}</p>`:''}${arr(x.examples).map(quote).join('')}</div>`).join('')),
+    sec('结构','☰','b','正文怎么组织',r.structure?`<p>《${esc(noteOf(r.structure.noteId)?.title||'')}》${esc(r.structure.scope&&r.structure.scope!=='全文'?`（${r.structure.scope}）`:'')}：${esc(r.structure.overview)}</p><ol style="margin-top:10px">${arr(r.structure.units).map(u=>`<li><b>${esc(u.label)}</b>　${esc(u.reading)}</li>`).join('')}</ol>`:''),
+    sec('反馈','☏','b','读者说了什么',arr(r.feedback).map(f=>`<div class="claim"><p>${esc(f.theme)} <span class="chip n">${esc(f.kind)}</span></p>${arr(f.quotes).map(quote).join('')}</div>`).join('')),
+    sec('下一步','✎','y','接下来值得试什么',arr(r.next).map(x=>`<div class="tip"><p>${esc(x.basis)}</p><p style="margin-top:4px"><b>${esc(x.action)}</b></p>${x.quote?`<details class="ev"><summary>看原句</summary>${quote(x)}</details>`:''}</div>`).join(''))].filter(Boolean)
+  const toc=body.map(h=>h.match(/data-toc="([^"]+)"/)[1])
+  return head('账号诊断','',ask)+(l.length>1?`<div class="list">${l.map(x=>`<button data-open="report:${esc(x.id)}" aria-pressed="${x.id===r.id}"><span>${esc(x.title)}</span><small>${day(x.created)}</small></button>`).join('')}</div>`:'')
+  +`<article class="card"><h2 style="font-size:18px">${esc(r.title)}</h2><p class="muted">${day(r.created)} · ${esc(r.scope?.label||'')}${r.scope?.label&&String(r.scope.label).includes(String(inScope.length))?'':`，共 ${inScope.length} 篇`}</p><nav class="toc" aria-label="报告目录">${toc.map(t=>`<button data-go="${t}">${t}</button>`).join('')}</nav>${body.join('').replace('class="sec"','class="sec" style="border:0;margin-top:0"')}
+    ${r.limits?`<p class="tiny sec">${esc(r.limits)}</p>`:''}<div class="row sec">${ai('这里说得不准',`用小红书创作助手，诊断报告《${r.title}》里有一处说得不准：`)}${ai('按这份报告找选题',`用小红书创作助手，根据诊断报告《${r.title}》给我几个选题`)}<span style="flex:1"></span><button class="quiet" data-del="reports:${esc(r.id)}">删除报告</button></div></article>`
+},
+readers(){
+  const by=s=>newest(D.readers).filter(r=>(r.status||'candidate')===s),c=by('candidate'),a=by('active'),z=by('archived')
+  const card=r=>`<article class="card reader" style="${tint(r.id)}"><div class="who">${avatar(r.id)}<div><b>${esc(r.name)}</b><span class="tiny">${arr(r.interests).map(esc).join(' · ')}</span></div></div><p>${esc(r.profile)}</p><div class="want"><small>读完想得到</small>${esc(r.concern)}</div>${r.likes||r.voice?`<p class="muted">${r.likes?`喜欢${esc(r.likes)}。`:''}${r.voice?`说话：${esc(r.voice)}`:''}</p>`:''}${evidence(r.evidence)}<div class="foot">${r.status==='active'?ai('请他读一篇',`用小红书创作助手，请「${r.name}」试读这篇：`)+`<button class="quiet" data-status="readers:${esc(r.id)}:archived">归档</button>`:r.status==='archived'?`<button data-status="readers:${esc(r.id)}:active">恢复</button>`:`<button class="primary" data-status="readers:${esc(r.id)}:active">收录</button><button class="quiet" data-status="readers:${esc(r.id)}:archived">不要</button>`}</div></article>`
+  if(!D.readers.length)return empty('还没有读者','AI 会从你的笔记和评论里找出几位性格不同的读者，由你决定收录谁。',D.notes.length?ai('让 AI 找读者','用小红书创作助手，从我的笔记和评论里找几位不同的读者'):'')
+  return head('读者',`已收录 ${a.length} 位。他们是根据笔记和评论设定的角色，不是真实粉丝`,ai('再找几位','用小红书创作助手，再帮我找几位和现在不一样的读者'))
+  +(c.length?`<h2 class="sect"><span class="ico y">＋</span>等你决定 · ${c.length}</h2><div class="grid g2" style="margin-bottom:26px">${c.map(card).join('')}</div>`:'')
+  +(a.length?`${c.length?'<h2 class="sect"><span class="ico g">✓</span>已收录</h2>':''}<div class="grid g2">${a.map(card).join('')}</div>`:'')
+  +(z.length?`<details class="fold" style="margin-top:22px"><summary>已归档 · ${z.length}</summary><div class="grid g2" style="margin-top:12px">${z.map(card).join('')}</div></details>`:'')
+},
+panel(){
+  const l=newest(D.panels),p=l.find(x=>x.id===S.panel)||l[0]
+  if(!p)return empty('还没有试读','选几位读者读一篇旧笔记或一份稿子，看看他们读到什么、卡在哪里。',D.readers.some(r=>r.status==='active')?ai('开始一次试读','用小红书创作助手，让我的读者试读这篇：'):'<button data-tab="readers">先去收录读者</button>')
+  const names=Object.fromEntries(arr(p.readers).map(r=>[r.id,r.name])),who=i=>i==='author'?'你':names[i]||'读者'
+  const say=(id,main,meta='',extra='')=>`<div class="msg ${id==='author'?'a':''}" style="${id==='author'?'':tint(id)}">${id==='author'?'<span class="me">你</span>':avatar(id,36)}<div><div class="n">${esc(who(id))}<small>${esc(meta)}</small></div>${main}${extra}</div></div>`
+  const c=p.conclusion||{},prev=p.kind==='preview'
+  const think=r=>`<details class="ev"><summary>心里想的</summary><p style="margin-top:8px">${esc(r.understanding)}</p>${arr(r.satisfied).length?`<p class="muted">已经满足：${r.satisfied.map(esc).join('；')}</p>`:''}${arr(r.concerns).length?`<p class="muted">还没解决：${r.concerns.map(esc).join('；')}</p>`:''}${r.trigger?`<blockquote>${esc(r.trigger)}</blockquote>`:''}</details>`
+  return head('试读','',ai('再试读一篇','用小红书创作助手，让我的读者试读这篇：')+ai('预览评论区','用小红书创作助手，预览一下这篇发出去评论区大概会说什么：'))
+  +(l.length>1?`<div class="list">${l.map(x=>`<button data-open="panel:${esc(x.id)}" aria-pressed="${x.id===p.id}"><span>${esc(x.title)}</span><small>${x.kind==='preview'?'评论区预览':`${arr(x.readers).length} 位读者`} · ${day(x.created)}</small></button>`).join('')}</div>`:'')
+  +`<article class="card"><h2 style="font-size:18px">${esc(p.title)}</h2><p class="muted">${day(p.created)} · ${prev?`评论区预览${p.occasion?` · ${esc(p.occasion)}`:''}`:arr(p.readers).map(r=>esc(r.name)).join('、')}</p>`
+  +(prev?`<div class="pv">${arr(p.comments).map(x=>`<div><span class="chip">${esc(x.tag)}</span><p>${esc(x.text)} ${x.reader?`<span class="tiny">${esc(x.reader)}</span>`:''}</p></div>`).join('')}</div><p class="tiny sec">这是按帖子场合估计的，不是预测，也不是真实评论。</p>`
+  :(c.summary?`<section class="sec"><h2><span class="ico y">✎</span>结论</h2><p>${esc(c.summary)}</p>${arr(c.suggestions).length?`<div class="tip" style="margin-top:12px"><ul>${c.suggestions.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}${arr(c.keep).length?`<p class="muted" style="margin-top:12px">值得保留：${c.keep.map(esc).join('；')}</p>`:''}${arr(c.ideas).map(i=>`<div class="tp"><div><b>${esc(i.title)}</b><p class="muted">${esc(i.angle)}</p></div><div class="row"><button data-idea="${esc(p.id)}:${arr(c.ideas).indexOf(i)}" ${D.topics.some(t=>t.title===i.title)?'disabled':''}>${D.topics.some(t=>t.title===i.title)?'已加入':'加入选题'}</button></div></div>`).join('')}</section>`:'')
+   +`<section class="sec"><h2><span class="ico b">❝</span>他们怎么说</h2>${arr(p.questions).length?`<p class="muted">你想问的：${p.questions.map(esc).join('；')}</p>`:''}${arr(p.reactions).map(r=>say(r.readerId,r.action==='comment'?`<div class="b">${esc(r.quote)}</div>`:`<p class="q">${r.action==='skip'?'划走了':'读完了，没有留言'}</p>`,r.stance,think(r))).join('')}${arr(p.failed).length?`<p class="muted" style="margin-top:14px">${p.failed.map(i=>esc(who(i))).join('、')} 这次没读成</p>`:''}
+    ${arr(p.replies).length?`<div class="divide">互相回应</div>${p.replies.map(r=>say(r.from,`<div class="b">${esc(r.text)}</div>`,r.to?`回应 ${who(r.to)}`:'')).join('')}`:''}${arr(p.interview).length?`<div class="divide">你的追问</div>${p.interview.map(r=>say(r.from,`<div class="b">${esc(r.text)}</div>`,r.to?`问 ${who(r.to)}`:'')).join('')}`:''}</section>
+    <p class="tiny sec">模拟的反应，不代表真实粉丝。${p.independent===false?'这次几位读者是依次读的，后面的人可能受前面影响。':''}</p>`)
+  +`<div class="row sec">${prev?'':ai('追问一位读者',`用小红书创作助手，在试读《${p.title}》里追问「${arr(p.readers)[0]?.name||''}」：`)}${p.kind==='draft'?ai('按结论改稿',`用小红书创作助手，根据试读《${p.title}》的结论改一下稿子`):''}<span style="flex:1"></span><button class="quiet" data-del="panels:${esc(p.id)}">删除</button></div></article>`
+},
+write(){
+  const d=D.drafts.find(x=>x.id===S.draft);if(d)return editor(d)
+  const drafts=newest(D.drafts).filter(x=>x.status!=='archived'),topics=newest(D.topics).filter(t=>t.status==='idea'||t.status==='doing')
+  if(!drafts.length&&!topics.length)return empty('还没有选题和稿子','可以让 AI 从旧笔记和评论里找选题，也可以直接新建一篇。',ai('让 AI 找选题','用小红书创作助手，给我几个选题')+' <button data-new="1">新建一篇</button>')
+  return head('写作','',`<button data-new="1">新建一篇</button>${ai('让 AI 找选题','用小红书创作助手，给我几个选题')}`)
+  +(drafts.length?`<section class="card"><h2>稿子</h2>${drafts.map(x=>{const k=D.suggestions.filter(s=>s.draft===x.id&&s.status==='open').length;return `<div class="tp"><div><b>${esc(x.title||'没有标题')}</b> ${k?`<span class="chip r">${k} 条建议</span>`:''}${x.status==='published'?'<span class="chip n">已发布</span>':''}<p class="muted">${esc((x.body||'').slice(0,64)||'还没有正文')}</p></div><div class="row"><button data-open="draft:${esc(x.id)}">打开</button></div></div>`}).join('')}</section>`:'')
+  +(topics.length?`<section class="card"><h2>选题</h2>${topics.map(t=>`<div class="tp"><div><b>${esc(t.title)}</b><p>${esc(t.angle)}</p><p class="muted">${[t.need,t.why].filter(Boolean).map(esc).join('。')}</p>${arr(t.ask).length?`<p class="muted">要你先确认：${t.ask.map(esc).join('；')}</p>`:''}${evidence(t.evidence)}</div><div class="row">${ai('写这篇',`用小红书创作助手，写这个选题：《${t.title}》`)}<button class="quiet" data-status="topics:${esc(t.id)}:archived">不要</button></div></div>`).join('')}</section>`:'')
+}}
+const noNotes=()=>empty('先把笔记放进来','有导出的数据包就把文件夹给 AI，没有就发几张截图，或者直接贴文字。',ai('让 AI 帮我导入','用小红书创作助手，帮我导入笔记'))
+
+/* ---------- 稿件：正文只在这里改 ---------- */
+let ED=null,timer=0,saving=Promise.resolve()
+const chars=s=>[...String(s).replace(/\s/g,'')].length
+function editor(d){
+  ED={id:d.id,title:d.title||'',body:d.body||'',dirty:false,base:D.versions[`drafts/${d.id}.json`]}   // base：编辑框里的字是从哪一版来的，轮询拿到新版也不改它
+  const refs=arr(d.refs).map(noteOf).filter(Boolean)
+  return `<div class="head"><button class="quiet" data-back="1">‹ 全部稿子</button><div class="sp"></div>${ai('请读者试读',`用小红书创作助手，让我的读者试读稿子《${d.title||''}》`)}${ai('让 AI 改',`用小红书创作助手，改一下稿子《${d.title||''}》：`)}</div>
+  <div class="write"><section class="card edit"><input id="ti" value="${esc(d.title)}" placeholder="标题" aria-label="标题"><textarea id="bo" placeholder="在这里写正文，或者让 AI 先写一版" aria-label="正文">${esc(d.body)}</textarea>
+    <div class="foot"><span class="tiny" id="st">${chars(d.title)} / 20 字标题 · ${chars(d.body)} 字正文 · 已保存</span><span style="flex:1"></span><button data-copyall="1">复制全文</button></div></section>
+  <aside><div id="sugs">${suggestions(d)}</div>${refs.length?`<section class="card"><h2>参考的笔记</h2><div class="toplist" style="margin-top:8px">${refs.map(n=>`<button data-note="${esc(n.id)}">${cover(n.id)}<b>${esc(n.title)}</b></button>`).join('')}</div></section>`:''}
+    ${arr(d.versions).length?`<details class="fold" style="margin-top:14px"><summary>以前的版本 · ${d.versions.length}</summary>${[...d.versions].map((v,i)=>[v,i]).reverse().map(([v,i])=>`<div class="tp"><div><b>${esc(v.title||'没有标题')}</b><p class="tiny">${esc(String(v.at||'').replace('T',' ').slice(0,16))} · ${chars(v.body||'')} 字</p></div><div class="row"><button data-ver="${i}">换回这版</button></div></div>`).join('')}</details>`:''}
+    <button class="quiet" style="margin-top:14px" data-del="drafts:${esc(d.id)}">删除这份稿子</button></aside></div>`
+}
+function suggestions(d){
+  const open=newest(D.suggestions).filter(s=>s.draft===d.id&&s.status==='open')
+  if(!open.length)return `<div class="empty" style="padding:26px 18px;margin-bottom:12px">AI 的建议会出现在这里，点「采用」才会放进稿子</div>`
+  return open.map(s=>{const one=s.target!=='selection'||ED.body.split(s.find||'\0').length===2
+    return `<article class="sug"><h3>${({whole:'整篇写法',title:'换个标题',selection:'改这一段'})[s.target]||'建议'}</h3><p class="muted">${esc(s.why)}</p>${s.target==='selection'?`<div class="t"><del>${esc(s.find)}</del><ins>${esc(s.body)}</ins></div>`:`${s.title?`<p style="margin-top:10px"><b>${esc(s.title)}</b></p>`:''}${s.body?`<div class="t">${esc(s.body)}</div>`:''}`}${evidence(s.sources)}
+    ${one?'':'<p class="muted">这段原文你已经改过了，对不上了。</p>'}<div class="foot" style="margin-top:12px"><button class="primary" data-use="${esc(s.id)}" ${one?'':'disabled'}>采用</button><button class="quiet" data-drop="${esc(s.id)}">不用</button></div></article>`}).join('')
+}
+function state(t){const e=$('st');if(e&&ED)e.textContent=`${chars(ED.title)} / 20 字标题 · ${chars(ED.body)} 字正文 · ${t}`}
+function edited(){ED.title=$('ti').value;ED.body=$('bo').value;ED.dirty=true;store.set('unsaved.'+CFG.current+'.'+ED.id,JSON.stringify({title:ED.title,body:ED.body}));state('正在保存…');clearTimeout(timer);timer=setTimeout(flush,700)}
+function flush(extra){   // 一次只存一个；存的时候又打了字，会再存一次
+  clearTimeout(timer);const patch=extra&&extra.type?null:extra
+  if(!ED||(!ED.dirty&&!patch))return saving
+  const me=ED;return saving=saving.then(async()=>{
+    const d=D.drafts.find(x=>x.id===me.id);if(!d)return
+    const next={...d,...patch,title:me.title,body:me.body,updated:now()};me.dirty=false
+    try{const out=await put(`${A()}drafts/${me.id}.json`,next,me.base),i=D.drafts.findIndex(x=>x.id===me.id);me.base=D.versions[`drafts/${me.id}.json`]=out.version;if(i>=0)D.drafts[i]=next;if(!me.dirty){store.set('unsaved.'+CFG.current+'.'+me.id,'');if(ED===me)state('已保存')}}
+    catch(e){me.dirty=true
+      if(e.conflict){me.base=e.conflict.version;const cur=e.conflict.current;if(!cur){state('这份稿子已被删除，请复制保存');return}
+        const i=D.drafts.findIndex(x=>x.id===me.id);D.drafts[i]={...cur,id:me.id,versions:[...arr(cur.versions),{at:now(),title:cur.title,body:cur.body}]}
+        toast('这份稿子在别处被改过。保留了你正在写的，另一版放进「以前的版本」');setTimeout(flush,50)}
+      else{state('没有保存成功，字还在，稍后自动再试');if(ED===me)timer=setTimeout(flush,4000)}}
+  })
+}
+const now=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,19)}
+const newId=p=>`${p}-${now().replace(/\D/g,'').slice(0,14)}-${Math.random().toString(36).slice(2,6)}`
+async function useSuggestion(id){
+  const s=D.suggestions.find(x=>x.id===id),d=D.drafts.find(x=>x.id===ED?.id);if(!s||!d)return
+  const old={at:now(),title:ED.title,body:ED.body}
+  if(s.target==='selection'){const parts=ED.body.split(s.find);if(parts.length!==2)return toast('原文已经改过，对不上了');ED.body=parts[0]+s.body+parts[1]}
+  else{if(s.title)ED.title=s.title;if(s.target==='whole'&&s.body)ED.body=s.body}
+  ED.dirty=true;await flush({versions:old.title||old.body?[...arr(d.versions),old]:arr(d.versions)})
+  if(ED.dirty)return
+  await save('suggestions',{...s,status:'used'});draw();toast('已放进稿子，原来的版本留在「以前的版本」')
+}
+
+/* ---------- 弹窗 ---------- */
+function openNote(id){const n=noteOf(id);if(!n)return toast('这篇笔记不在库里')
+  const c=arr(n.comments),d=$('dlg');d.innerHTML=`<div class="dlg" style="padding:0"><div class="top"><div><h2>${esc(n.title)}</h2>${mets(n)}</div><button data-close="1" aria-label="关闭">关闭</button></div><div class="dlg p"><span class="tiny">${day(n.publishedAt)}</span>${pics(n.id).length?`<div class="pics">${pics(n.id).map((u,i)=>`<img src="${esc(u)}" alt="第 ${i+1} 张" loading="lazy">`).join('')}</div>`:''}<div class="body">${esc(n.body||'没有正文')}</div>
+  <div class="row">${ai('请读者读这篇',`用小红书创作助手，让我的读者试读《${n.title}》`)}${ai('用它的写法写新的',`用小红书创作助手，参考《${n.title}》的写法，写一篇：`)}</div>
+  <h3 class="sec">评论 · 已导入 ${c.length} 条</h3>${c.map(x=>`<div class="cm">${esc(x.text||'（图片评论）')}${x.role==='author'?' <span class="chip n">作者</span>':''}${x.likes?` <span class="tiny">赞 ${num(x.likes)}</span>`:''}</div>`).join('')}</div></div>`;d.showModal();d.scrollTop=0}
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()})
+
+/* ---------- 事件 ---------- */
+function tabs(){const k=D?{notes:D.notes.length,report:D.reports.length,readers:D.readers.filter(r=>r.status==='candidate').length,panel:D.panels.length,write:D.suggestions.filter(s=>s.status==='open').length}:{}
+  $('tabs').innerHTML=TABS.map(([i,t])=>`<button role="tab" data-tab="${i}" aria-selected="${S.tab===i}">${t}${k[i]&&(i==='readers'||i==='write')?`<small style="color:var(--accent)">${k[i]} 新</small>`:''}</button>`).join('')}
+function draw(){
+  REFS.clear();if(!(S.tab==='write'&&S.draft))ED=null
+  tabs();$('main').innerHTML=D===false?empty('还没有账号','把你的笔记交给 AI，就可以开始了。',ai('让 AI 帮我导入','用小红书创作助手，帮我导入笔记')):D===null?'<div class="sk" style="height:84px;margin-bottom:14px"></div><div class="sk" style="height:320px"></div>'
+    :(arr(D.broken).length?`<div class="warn">有 ${D.broken.length} 个文件读不出来：${D.broken.map(esc).join('、')}。让 AI 修一下就好，其他内容不受影响。</div>`:'')+V[S.tab]()
+  if(ED){const u=store.get('unsaved.'+CFG.current+'.'+ED.id);if(u)try{const x=JSON.parse(u);if(x.title!==ED.title||x.body!==ED.body){$('ti').value=x.title;$('bo').value=x.body;edited();toast('找回了上次没保存的字')}}catch{}}
+}
+async function go(tab,extra={}){await flush();Object.assign(S,{draft:null},extra,{tab});history.replaceState(null,'','#'+tab);draw();scrollTo(0,0)}
+document.addEventListener('input',e=>{if(e.target.id==='ti'||e.target.id==='bo')edited();if(e.target.id==='sort'){S.sort=e.target.value;draw()}})
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset
+  try{
+    if(d.ai)copy(d.ai,'已复制，粘贴到左边的对话里')
+    else if(d.close)$('dlg').close()
+    else if(d.tab)go(d.tab)
+    else if(d.note)openNote(d.note)
+    else if(d.ref)openNote(REFS.get(d.ref))
+    else if(d.go)document.querySelector(`[data-toc="${CSS.escape(d.go)}"]`)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
+    else if(d.back)go('write')
+    else if(d.open){const[k,id]=d.open.split(':');if(k==='draft')go('write',{draft:id});else{S[k]=id;draw()}}
+    else if(d.copyall){await flush();copy([ED.title,ED.body].filter(Boolean).join('\n\n'),'已复制标题和正文')}
+    else if(d.new){const x={schema:1,id:newId('gao'),created:now(),title:'',body:'',brief:'',refs:[],topicId:'',status:'writing',versions:[]};await save('drafts',x);go('write',{draft:x.id})}
+    else if(d.status){const[k,id,v]=d.status.split(':');await save(k,{...D[k].find(x=>x.id===id),status:v});draw();toast({active:'已收录',archived:'已收起'}[v]||'好了')}
+    else if(d.use){b.disabled=true;await useSuggestion(d.use)}
+    else if(d.drop){await save('suggestions',{...D.suggestions.find(x=>x.id===d.drop),status:'dismissed'});$('sugs').innerHTML=suggestions(D.drafts.find(x=>x.id===ED.id));tabs()}
+    else if(d.ver){const x=D.drafts.find(x=>x.id===ED.id),v=x.versions[+d.ver],old={at:now(),title:ED.title,body:ED.body};ED.title=v.title||'';ED.body=v.body||'';ED.dirty=true;await flush({versions:[...x.versions,old]});if(!ED.dirty){draw();toast('换回来了，刚才那版也留着')}}
+    else if(d.idea){const i=d.idea.lastIndexOf(':'),p=D.panels.find(x=>x.id===d.idea.slice(0,i)),t=p.conclusion.ideas[+d.idea.slice(i+1)];await save('topics',{schema:1,id:newId('ti'),created:now(),title:t.title,angle:t.angle||'',why:`来自${p.title}`,need:'',evidence:[],ask:[],status:'idea'});draw();toast('已加入选题')}
+    else if(d.del){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='再点一次就删除';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='删除'}},3000);return}
+      const[k,id]=d.del.split(':');await flush();if(k==='drafts')ED=null;await trash(k,id);S.draft=null;await sync(true);draw();toast('已移到回收站，可以让 AI 找回来')}
+  }catch(x){if(x.conflict){toast('这份内容刚被改过，已换成最新的');sync(true)}else toast(x.message||'没有成功')}
+})
+addEventListener('beforeunload',()=>{if(ED?.dirty)flush()})
+addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(V[t]&&t!==S.tab)go(t)})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})
+tabs();sync();setInterval(()=>{if(!document.hidden)sync()},2500)
+</script>
+</body>
+</html>

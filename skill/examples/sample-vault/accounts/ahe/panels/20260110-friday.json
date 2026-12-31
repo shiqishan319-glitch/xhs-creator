@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "id": "20260110-friday",
+  "created": "2026-01-10T11:40:00",
+  "title": "试读：周五晚上，把剩下的都扔进一口锅",
+  "kind": "draft",
+  "target": {
+    "draftId": "friday",
+    "title": "周五晚上，把剩下的都扔进一口锅",
+    "body": "周五的冰箱只剩三样：土豆、洋葱、鸡蛋。\n\n我以前这天一定点外卖。后来发现它们刚好能煮成一锅。\n\n土豆先下，它最慢。洋葱等土豆边角变软再放，不然就化没了。鸡蛋最后，关火再打进去。\n\n味道说不上惊艳，但是碗是热的，锅只有一个。"
+  },
+  "questions": [],
+  "independent": true,
+  "readers": [
+    {
+      "id": "wenliang",
+      "name": "先问用量派"
+    },
+    {
+      "id": "leiguo",
+      "name": "下班瘫倒派"
+    },
+    {
+      "id": "kanrenao",
+      "name": "爱看翻车派"
+    }
+  ],
+  "reactions": [
+    {
+      "readerId": "wenliang",
+      "understanding": "剩菜按软硬先后下锅，一锅煮完",
+      "satisfied": [
+        "先后顺序和原因很清楚"
+      ],
+      "concerns": [
+        "不知道土豆要煮多久才算边角变软"
+      ],
+      "trigger": "洋葱等土豆边角变软再放",
+      "stance": "犹豫",
+      "action": "comment",
+      "quote": "土豆大概要煮几分钟呀，我每次都煮不透"
+    },
+    {
+      "readerId": "leiguo",
+      "understanding": "周五不用点外卖，三样东西一口锅",
+      "satisfied": [
+        "步骤少",
+        "没有让我去买东西"
+      ],
+      "concerns": [],
+      "trigger": "但是碗是热的，锅只有一个",
+      "stance": "喜欢",
+      "action": "comment",
+      "quote": "今晚就它了"
+    },
+    {
+      "readerId": "kanrenao",
+      "understanding": "一篇正经的剩菜做法",
+      "satisfied": [],
+      "concerns": [],
+      "trigger": "",
+      "stance": "无感",
+      "action": "no_comment",
+      "quote": ""
+    }
+  ],
+  "replies": [],
+  "interview": [
+    {
+      "from": "author",
+      "to": "kanrenao",
+      "text": "什么样的你会停下来看？"
+    },
+    {
+      "from": "kanrenao",
+      "text": "你哪次煮砸了？写那次。"
+    }
+  ],
+  "failed": [],
+  "conclusion": {
+    "summary": "累的人已经被说服了，最后一句很有用。卡住的地方只有一处：土豆要煮到什么程度。",
+    "suggestions": [
+      "「边角变软」后面补一个你自己的判断办法，比如筷子能不能扎进去。先问用量派因为这里不敢动手。",
+      "想让爱看翻车派停下来，可以写一次真的煮砸的经历。没有就不用加。"
+    ],
+    "keep": [
+      "先后顺序后面都跟着原因",
+      "结尾只说碗是热的，没有拔高"
+    ],
+    "ideas": [
+      {
+        "title": "点外卖的那些周五，我后来算了一笔",
+        "angle": "把外卖和一锅剩菜放在一起比，只比那天晚上的心情"
+      }
+    ]
+  }
+}

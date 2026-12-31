@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "heshifu",
+  "created": "2026-01-10T10:40:00",
+  "name": "合租磨合派",
+  "interests": [
+    "一人食",
+    "租房生活"
+  ],
+  "profile": "每个办法都会先想室友在不在、台面够不够",
+  "concern": "想知道和别人共用厨房时行不行",
+  "likes": "考虑到别人的安排",
+  "voice": "直接，爱举自己家的情况",
+  "evidence": [
+    {
+      "noteId": "fridge",
+      "commentId": "c2",
+      "quote": "室友偷吃怎么办"
+    }
+  ],
+  "status": "candidate"
+}
