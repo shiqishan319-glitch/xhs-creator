@@ -9,7 +9,7 @@
 """
 import argparse, json, re, sys
 from pathlib import Path
-from vaultio import SAFE, account_dir, notes
+from vaultio import SAFE, account_dir, images, notes
 
 FAILS, CHECKS = [], []
 
@@ -109,6 +109,15 @@ def report(f):
                 f.fail(f"titles[{i}]", f"标题片段要按原标题的顺序逐字截取：{part.get('text')}")
                 break
             at = pos + len(part["text"])
+    for i, x in enumerate(f.items("covers"), 1):
+        if not x.get("seen") or not x.get("effect") or not x.get("noteIds"):
+            f.fail(f"covers[{i}]", "要有 noteIds、seen 和 effect")
+        for n in x.get("noteIds") or []:
+            used.append((f"covers[{i}]", n))
+            if n not in f.rows:
+                f.fail(f"covers[{i}]", f"没有这篇笔记：{n}")
+            elif not images(f.root, n):
+                f.fail(f"covers[{i}]", f"《{f.rows[n].get('title')}》没有导入图片，说不了封面")
     s = f.data.get("structure")
     if s:
         used.append(("structure", s.get("noteId")))
@@ -170,6 +179,8 @@ def panel(f):
             f.fail(f"reactions[{i}]", "只有 action 是 comment 才写 quote")
         if r.get("trigger") and norm(r["trigger"]) not in text:
             f.fail(f"reactions[{i}]", f"触发他的这句不在被试读的文字里：{r['trigger']}")
+        if r.get("triggerImage") and r["triggerImage"] not in {p.name for n in [target.get("noteId")] if n for p in images(f.root, n)}:
+            f.fail(f"reactions[{i}]", f"没有这张图：{r['triggerImage']}")
     for key in ("replies", "interview"):
         for i, r in enumerate(f.items(key), 1):
             if r.get("from") not in names | {"author"} or not r.get("text"):
@@ -193,15 +204,18 @@ def suggestion(f):
     p = f.root / "drafts" / f"{d.get('draft')}.json"
     if not p.is_file():
         return f.fail("draft", f"没有这份稿件：{d.get('draft')}")
-    if d.get("target") not in ("whole", "title", "selection"):
-        f.fail("target", "只能是 whole、title 或 selection")
+    if d.get("target") not in ("whole", "title", "selection", "visual"):
+        f.fail("target", "只能是 whole、title、selection 或 visual")
+    for i, v in enumerate(f.items("visual"), 1):
+        if not v.get("page") or not v.get("show"):
+            f.fail(f"visual[{i}]", "要写是第几页、放什么")
     base = json.loads(p.read_text(encoding="utf-8"))
     if d.get("target") == "selection":
         found = (base.get("body") or "").count(d.get("find") or "\0")
         if found != 1 and d.get("status", "open") == "open":
             f.fail("find", f"要替换的原句在现在的稿子里出现了 {found} 次，必须正好 1 次")
-    if not (d.get("body") or d.get("title")):
-        f.fail("body", "没有写内容")
+    if not (d.get("visual") if d.get("target") == "visual" else d.get("body") or d.get("title")):
+        f.fail("visual" if d.get("target") == "visual" else "body", "没有写内容")
     f.refs("sources", d.get("sources") or [], required=False)
     known = " ".join([base.get("title") or "", base.get("body") or "", base.get("brief") or "", *(d.get("facts") or []),
                       *(" ".join([n.get("title") or "", n.get("body") or "", *(n.get("imageText") or {}).values(), *(c.get("text") or "" for c in n.get("comments") or [])]) for n in (f.rows.get(i) for i in {*(base.get("refs") or []), *(s.get("noteId") for s in d.get("sources") or [])}) if n)])

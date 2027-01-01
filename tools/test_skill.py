@@ -5,6 +5,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "skill/scripts"
+sys.path.insert(0, str(SCRIPTS))
+import history  # noqa: E402
 
 
 def run(script, *args):
@@ -135,6 +137,84 @@ class Import(Base):
         self.assertTrue((self.acc / "media/shot-1/01.png").is_file())
 
 
+class Storage(Base):
+    def add(self, **note):
+        j = self.tmp / "n.json"
+        j.write_text(json.dumps({"title": "", "body": "", "metrics": {}, **note}), encoding="utf-8")
+        return run("import_notes.py", "--vault", self.vault, "--add", j, "--account", "ahe")
+
+    def test_new_picture_never_replaces_an_old_one(self):
+        pics = []
+        for c in "abc":
+            p = self.tmp / f"{c}.png"
+            p.write_bytes(c.encode() * 9)
+            pics.append(str(p))
+        d = self.acc / "media/rice"
+        self.add(id="rice", imageFiles=pics[:2])
+        (d / "01.svg").unlink()
+        self.add(id="rice", imageFiles=pics[2:])
+        self.assertEqual({p.name: p.read_bytes()[:1] for p in d.iterdir()}, {"02.png": b"a", "03.png": b"b", "04.png": b"c"})
+
+    def test_old_numbers_are_kept(self):
+        self.add(id="fail", metrics={"likes": 2000})
+        self.add(id="fail", metrics={"likes": 2000})   # 没变就不重复记
+        self.add(id="fail", metrics={"likes": None})
+        n = json.loads((self.acc / "notes/fail.json").read_text(encoding="utf-8"))
+        self.assertEqual((n["metrics"]["likes"], [h["metrics"]["likes"] for h in n["metricsHistory"]], n["metrics"]["collects"]), (2000, [860], 240))
+
+    def test_history_keeps_and_restores(self):
+        rel = "accounts/ahe/reports/20260110-sample.json"
+        f = self.vault / rel
+        good = f.read_bytes()
+        history.snapshot(self.vault)
+        f.write_text("{", encoding="utf-8")                     # AI 写坏了：坏的不留
+        history.snapshot(self.vault)
+        self.assertEqual(len(history.copies(self.vault, rel)), 1)
+        self.assertIn("RESTORED", run("history.py", "--vault", self.vault, rel, "--restore", "1").stdout)
+        self.assertEqual(f.read_bytes(), good)
+        for i in range(25):
+            f.write_text(json.dumps({"title": str(i)}), encoding="utf-8")
+            history.keep(self.vault, rel, now=2e9 + i)
+        self.assertEqual(len(history.copies(self.vault, rel)), history.KEEP)
+        for bad in ("../x.json", "accounts/ahe/../../x.json", "config.json"):
+            self.assertNotEqual(run("history.py", "--vault", self.vault, bad).returncode, 0)
+
+    def test_drafts_are_not_copied_on_every_keystroke(self):
+        rel, seen = "accounts/ahe/drafts/friday.json", {}
+        history.snapshot(self.vault, seen)
+        for i in range(5):
+            (self.vault / rel).write_text(json.dumps({"title": str(i)}), encoding="utf-8")
+            history.snapshot(self.vault, seen)
+        self.assertEqual(len(history.copies(self.vault, rel)), 1)
+
+    def test_video_is_marked(self):
+        d = self.tmp / "v.json"
+        d.write_text(json.dumps({"creator": {"displayName": "V"}, "source": {"importedAt": "2026-10-01T00:00:00+00:00"}, "notes": [{"noteId": "v1", "type": "video", "title": "t", "metrics": {"liked": 1}}]}), encoding="utf-8")
+        run("import_notes.py", "--vault", self.vault, "--from", d)
+        n = json.loads((self.vault / "accounts/v/notes/v1.json").read_text(encoding="utf-8"))
+        self.assertEqual((n["type"], n["metricsAt"]), ("video", "2026-10-01T00:00:00"))
+        self.assertIn("没有视频内容", run("notes.py", "--vault", self.vault, "--account", "v", "--show", "v1").stdout)
+
+
+class Pictures(Base):
+    def test_covers_need_pictures(self):
+        rep = "reports/20260110-sample.json"
+        shutil.rmtree(self.acc / "media/rice")
+        r = self.edit(rep, lambda d: None)
+        self.assertIn("没有导入图片", r.stdout)
+
+    def test_trigger_image_must_exist(self):
+        p = "panels/20260110-friday.json"
+        on = lambda img: self.edit(p, lambda d: (d["target"].update(noteId="rice"), d["reactions"][0].update(triggerImage=img)))  # noqa: E731
+        self.assertEqual(on("01.svg").returncode, 0)
+        self.assertIn("没有这张图", on("09.jpg").stdout)
+
+    def test_visual_suggestion(self):
+        s = "suggestions/friday-visual.json"
+        self.assertIn("要写是第几页", self.edit(s, lambda d: d["visual"][0].pop("show") and None).stdout)
+        self.assertIn("没有写内容", self.edit(s, lambda d: d.update(visual=[])).stdout)
+
+
 class Serve(Base):
     def setUp(self):
         super().setUp()
@@ -162,6 +242,9 @@ class Serve(Base):
         self.assertEqual(json.loads(self.call("GET", "bundle/ahe?rev=" + b["rev"])[1])["same"], True)
         T, draft = {"X-Token": self.token}, "vault/accounts/ahe/drafts/friday.json"
         d = next(x for x in b["drafts"] if x["id"] == "friday")
+        self.assertEqual(self.call("POST", "shutdown", {})[0], 403)                                     # 没有口令停不了服务
+        self.assertTrue(list((self.vault / ".history/accounts/ahe/drafts/friday.json").glob("*.json")))   # 启动时已经留底
+        self.assertEqual(self.call("GET", "vault/.history/accounts/ahe/drafts/friday.json")[0], 404)
         self.assertEqual(self.call("PUT", draft, d)[0], 403)                                            # 没有口令
         self.assertEqual(self.call("PUT", draft, d, **T, Origin="http://evil.example")[0], 403)         # 别的网站
         self.assertEqual(self.call("GET", "bundle/ahe", Host="evil.example")[0], 403)

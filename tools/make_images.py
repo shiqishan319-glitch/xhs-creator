@@ -79,7 +79,7 @@ def main():
             tab(pg, "write")
             pg.click('[data-open="draft:friday"]')
             pg.wait_for_timeout(200)
-            s = pg.locator(".sug").bounding_box()
+            s = pg.locator(".sug").first.bounding_box()
             frame(pg.screenshot(clip={"x": s["x"], "y": s["y"], "width": s["width"], "height": s["height"]}), s["width"], "write.png")
             shot = page(958, 830)
             tab(shot, "write")

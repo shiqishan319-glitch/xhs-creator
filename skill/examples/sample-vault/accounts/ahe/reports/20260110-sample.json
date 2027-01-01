@@ -101,6 +101,18 @@
       ]
     }
   ],
+  "covers": [
+    {
+      "noteIds": [
+        "rice",
+        "fridge",
+        "fail",
+        "newyear"
+      ],
+      "seen": "纯色底上一只锅，下面只写三四个字",
+      "effect": "一眼知道今天说哪件事，具体怎么做留给标题。四篇放在一起，也认得出是同一个人。"
+    }
+  ],
   "structure": {
     "noteId": "fail",
     "scope": "全文",

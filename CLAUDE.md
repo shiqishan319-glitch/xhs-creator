@@ -16,4 +16,6 @@ python3 tools/test_skill.py
 python3 skill/scripts/check.py --vault skill/examples/sample-vault
 ```
 
+改了 `skill/` 里的东西，提交前把 `skill/VERSION` 加一，复制安装的人靠它发现更新。
+
 改了网页，用示例副本在浏览器里走一遍，看 375、700、1280 三个宽度。推送前先问用户。

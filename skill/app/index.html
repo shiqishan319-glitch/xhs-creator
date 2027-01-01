@@ -62,6 +62,8 @@ blockquote{margin-top:8px;padding:8px 13px;border-left:3px solid var(--quote-lin
 .cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px} .cmp>div{padding:11px 14px;border-radius:11px;background:var(--high);border-left:3px solid var(--high-line)} .cmp>div:last-child{background:var(--low);border-color:var(--low-line)} .cmp h3{font-size:12.5px;font-weight:600;color:var(--accent-ink)} .cmp>div:last-child h3{color:var(--low-ink)} .cmp button{display:flex;justify-content:space-between;gap:12px;width:100%;padding:7px 0 0;border:0;background:none!important;text-align:left;font-weight:400} .cmp button:hover span{text-decoration:underline} .cmp b{font-variant-numeric:tabular-nums}
 .toc{position:sticky;top:89px;z-index:5;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:14px -8px 0;padding:7px 4px;background:rgba(255,255,255,.95);border-bottom:1px solid var(--line)} .toc::-webkit-scrollbar{display:none} .toc button{min-height:28px;padding:2px 10px;border:0;border-radius:999px;color:var(--sub);font-size:13px;flex:none} [data-toc]{scroll-margin-top:142px}
 .titleparts{display:flex;flex-wrap:wrap;gap:8px} .titleparts span{padding:6px 11px;border-radius:9px;background:var(--quote);color:var(--ink);line-height:1.5} .titleparts small{display:block;color:var(--quote-ink);font-size:12px}
+.cvs{display:flex;gap:10px;margin-bottom:9px;overflow-x:auto;padding:2px} .cvs button{padding:0;border:0;border-radius:10px;flex:none;line-height:0;background:none} .cvs img{height:150px;width:112px;object-fit:cover;border-radius:10px;border:1px solid var(--line)} .cvs button:hover img{border-color:#b9abb0} .hit{display:block;max-height:220px;max-width:100%;margin-top:8px;border-radius:10px;border:1px solid var(--line)}
+.vis{list-style:none;padding:0;margin:10px 0 0;font-size:13.5px} .vis li{display:flex;gap:10px;padding:8px 0;margin:0;border-top:1px solid var(--line)} .vis li:first-child{border-top:0} .vis b{flex:none;min-width:42px;font-weight:600} .vis em{display:block;font-style:normal;color:var(--sub)}
 /* 读者 */
 .reader{display:flex;flex-direction:column;gap:11px} .who{display:flex;align-items:center;gap:11px} .who svg{border-radius:12px;flex:none} .who b{font-size:15.5px;font-weight:600;display:block;line-height:1.4}
 .want{padding:9px 12px;border-radius:10px;background:color-mix(in srgb,var(--tint,#eee) 55%,#fff)} .want small{display:block;color:var(--sub);font-size:12px} .reader .foot{margin-top:auto;padding-top:4px;display:flex;gap:8px;flex-wrap:wrap}
@@ -182,7 +184,7 @@ notes(){
   if(!D.notes.length)return noNotes()
   const l=[...D.notes].sort((x,y)=>S.sort==='top'?total(y)-total(x):String(y.publishedAt||'').localeCompare(String(x.publishedAt||'')))
   return head('我的笔记',`${l.length} 篇`,`<select id="sort" aria-label="排序"><option value="new">最新发布</option><option value="top" ${S.sort==='top'?'selected':''}>互动最高</option></select>${ai('导入更多','用小红书创作助手，帮我导入更多笔记')}`)
-  +`<div class="notes">${l.map(n=>`<button class="note" data-note="${esc(n.id)}">${cover(n.id,'没有封面')}<div><b>${esc(n.title)}</b>${mets(n)}<span class="tiny">${day(n.publishedAt)}</span></div></button>`).join('')}</div>`
+  +`<div class="notes">${l.map(n=>`<button class="note" data-note="${esc(n.id)}">${cover(n.id,'没有封面')}<div><b>${esc(n.title)}</b>${mets(n)}<span class="tiny">${day(n.publishedAt)}${n.type==='video'?' · 视频':''}</span></div></button>`).join('')}</div>`
 },
 report(){
   const l=newest(D.reports),r=l.find(x=>x.id===S.report)||l[0]
@@ -197,6 +199,7 @@ report(){
     sec('方向','◎','r','内容方向',arr(r.directions).map(claim).join('')),
     sec('写法','❝','b','你的表达方式',arr(r.titles).map(t=>`<div class="claim"><p class="muted">标题：${esc(noteOf(t.noteId)?.title||'')}</p><div class="titleparts" style="margin-top:7px">${arr(t.parts).map(p=>`<span>${esc(p.text)}<small>${esc(p.role)}</small></span>`).join('')}</div></div>`).join('')
       +arr(r.expressions).map(x=>`<div class="claim"><p><b>${esc(x.kind)}</b>　${esc(x.technique)}</p>${x.application?`<p class="muted">适合用在：${esc(x.application)}</p>`:''}${arr(x.examples).map(quote).join('')}</div>`).join('')),
+    sec('封面','▣','','封面给人的第一眼',arr(r.covers).map(x=>`<div class="claim"><div class="cvs">${arr(x.noteIds).filter(i=>pics(i)[0]).slice(0,5).map(i=>`<button data-note="${esc(i)}" title="${esc(noteOf(i)?.title||'')}">${cover(i)}</button>`).join('')}</div><p>${esc(x.seen)}</p><p class="muted">${esc(x.effect)}</p></div>`).join('')),
     sec('结构','☰','b','正文怎么组织',r.structure?`<p>《${esc(noteOf(r.structure.noteId)?.title||'')}》${esc(r.structure.scope&&r.structure.scope!=='全文'?`（${r.structure.scope}）`:'')}：${esc(r.structure.overview)}</p><ol style="margin-top:10px">${arr(r.structure.units).map(u=>`<li><b>${esc(u.label)}</b>　${esc(u.reading)}</li>`).join('')}</ol>`:''),
     sec('反馈','☏','b','读者说了什么',arr(r.feedback).map(f=>`<div class="claim"><p>${esc(f.theme)} <span class="chip n">${esc(f.kind)}</span></p>${arr(f.quotes).map(quote).join('')}</div>`).join('')),
     sec('下一步','✎','y','接下来值得试什么',arr(r.next).map(x=>`<div class="tip"><p>${esc(x.basis)}</p><p style="margin-top:4px"><b>${esc(x.action)}</b></p>${x.quote?`<details class="ev"><summary>看原句</summary>${quote(x)}</details>`:''}</div>`).join(''))].filter(Boolean)
@@ -220,7 +223,7 @@ panel(){
   const names=Object.fromEntries(arr(p.readers).map(r=>[r.id,r.name])),who=i=>i==='author'?'你':names[i]||'读者'
   const say=(id,main,meta='',extra='')=>`<div class="msg ${id==='author'?'a':''}" style="${id==='author'?'':tint(id)}">${id==='author'?'<span class="me">你</span>':avatar(id,36)}<div><div class="n">${esc(who(id))}<small>${esc(meta)}</small></div>${main}${extra}</div></div>`
   const c=p.conclusion||{},prev=p.kind==='preview'
-  const think=r=>`<details class="ev"><summary>心里想的</summary><p style="margin-top:8px">${esc(r.understanding)}</p>${arr(r.satisfied).length?`<p class="muted">已经满足：${r.satisfied.map(esc).join('；')}</p>`:''}${arr(r.concerns).length?`<p class="muted">还没解决：${r.concerns.map(esc).join('；')}</p>`:''}${r.trigger?`<blockquote>${esc(r.trigger)}</blockquote>`:''}</details>`
+  const think=r=>`<details class="ev"><summary>心里想的</summary><p style="margin-top:8px">${esc(r.understanding)}</p>${arr(r.satisfied).length?`<p class="muted">已经满足：${r.satisfied.map(esc).join('；')}</p>`:''}${arr(r.concerns).length?`<p class="muted">还没解决：${r.concerns.map(esc).join('；')}</p>`:''}${r.trigger?`<blockquote>${esc(r.trigger)}</blockquote>`:''}${r.triggerImage&&arr(D.media[p.target?.noteId]).includes(r.triggerImage)?`<p class="muted">停在这张图上</p><img class="hit" alt="" src="/vault/${A()}media/${encodeURIComponent(p.target.noteId)}/${encodeURIComponent(r.triggerImage)}">`:''}</details>`
   return head('试读','',ai('再试读一篇','用小红书创作助手，让我的读者试读这篇：')+ai('预览评论区','用小红书创作助手，预览一下这篇发出去评论区大概会说什么：'))
   +(l.length>1?`<div class="list">${l.map(x=>`<button data-open="panel:${esc(x.id)}" aria-pressed="${x.id===p.id}"><span>${esc(x.title)}</span><small>${x.kind==='preview'?'评论区预览':`${arr(x.readers).length} 位读者`} · ${day(x.created)}</small></button>`).join('')}</div>`:'')
   +`<article class="card"><h2 style="font-size:18px">${esc(p.title)}</h2><p class="muted">${day(p.created)} · ${prev?`评论区预览${p.occasion?` · ${esc(p.occasion)}`:''}`:arr(p.readers).map(r=>esc(r.name)).join('、')}</p>`
@@ -228,7 +231,7 @@ panel(){
   :(c.summary?`<section class="sec"><h2><span class="ico y">✎</span>结论</h2><p>${esc(c.summary)}</p>${arr(c.suggestions).length?`<div class="tip" style="margin-top:12px"><ul>${c.suggestions.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}${arr(c.keep).length?`<p class="muted" style="margin-top:12px">值得保留：${c.keep.map(esc).join('；')}</p>`:''}${arr(c.ideas).map(i=>`<div class="tp"><div><b>${esc(i.title)}</b><p class="muted">${esc(i.angle)}</p></div><div class="row"><button data-idea="${esc(p.id)}:${arr(c.ideas).indexOf(i)}" ${D.topics.some(t=>t.title===i.title)?'disabled':''}>${D.topics.some(t=>t.title===i.title)?'已加入':'加入选题'}</button></div></div>`).join('')}</section>`:'')
    +`<section class="sec"><h2><span class="ico b">❝</span>他们怎么说</h2>${arr(p.questions).length?`<p class="muted">你想问的：${p.questions.map(esc).join('；')}</p>`:''}${arr(p.reactions).map(r=>say(r.readerId,r.action==='comment'?`<div class="b">${esc(r.quote)}</div>`:`<p class="q">${r.action==='skip'?'划走了':'读完了，没有留言'}</p>`,r.stance,think(r))).join('')}${arr(p.failed).length?`<p class="muted" style="margin-top:14px">${p.failed.map(i=>esc(who(i))).join('、')} 这次没读成</p>`:''}
     ${arr(p.replies).length?`<div class="divide">互相回应</div>${p.replies.map(r=>say(r.from,`<div class="b">${esc(r.text)}</div>`,r.to?`回应 ${who(r.to)}`:'')).join('')}`:''}${arr(p.interview).length?`<div class="divide">你的追问</div>${p.interview.map(r=>say(r.from,`<div class="b">${esc(r.text)}</div>`,r.to?`问 ${who(r.to)}`:'')).join('')}`:''}</section>
-    <p class="tiny sec">模拟的反应，不代表真实粉丝。${p.independent===false?'这次几位读者是依次读的，后面的人可能受前面影响。':''}</p>`)
+    <p class="tiny sec">模拟的反应，不代表真实粉丝。${p.sawImages===true?'读者连图一起看了。':p.target?.noteId&&pics(p.target.noteId).length?'这次读者只读了文字，没有看图。':''}${p.independent===false?'这次几位读者是依次读的，后面的人可能受前面影响。':''}</p>`)
   +`<div class="row sec">${prev?'':ai('追问一位读者',`用小红书创作助手，在试读《${p.title}》里追问「${arr(p.readers)[0]?.name||''}」：`)}${p.kind==='draft'?ai('按结论改稿',`用小红书创作助手，根据试读《${p.title}》的结论改一下稿子`):''}<span style="flex:1"></span><button class="quiet" data-del="panels:${esc(p.id)}">删除</button></div></article>`
 },
 write(){
@@ -250,19 +253,20 @@ function editor(d){
   return `<div class="head"><button class="quiet" data-back="1">‹ 全部稿子</button><div class="sp"></div>${ai('请读者试读',`用小红书创作助手，让我的读者试读稿子《${d.title||''}》`)}${ai('让 AI 改',`用小红书创作助手，改一下稿子《${d.title||''}》：`)}</div>
   <div class="write"><section class="card edit"><input id="ti" value="${esc(d.title)}" placeholder="标题" aria-label="标题"><textarea id="bo" placeholder="在这里写正文，或者让 AI 先写一版" aria-label="正文">${esc(d.body)}</textarea>
     <div class="foot"><span class="tiny" id="st">${chars(d.title)} / 20 字标题 · ${chars(d.body)} 字正文 · 已保存</span><span style="flex:1"></span><button data-copyall="1">复制全文</button></div></section>
-  <aside><div id="sugs">${suggestions(d)}</div>${refs.length?`<section class="card"><h2>参考的笔记</h2><div class="toplist" style="margin-top:8px">${refs.map(n=>`<button data-note="${esc(n.id)}">${cover(n.id)}<b>${esc(n.title)}</b></button>`).join('')}</div></section>`:''}
+  <aside><div id="sugs">${suggestions(d)}</div>${arr(d.visual).length?`<section class="card"><h2>配图</h2>${visual(d.visual)}</section>`:''}${refs.length?`<section class="card"><h2>参考的笔记</h2><div class="toplist" style="margin-top:8px">${refs.map(n=>`<button data-note="${esc(n.id)}">${cover(n.id)}<b>${esc(n.title)}</b></button>`).join('')}</div></section>`:''}
     ${arr(d.versions).length?`<details class="fold" style="margin-top:14px"><summary>以前的版本 · ${d.versions.length}</summary>${[...d.versions].map((v,i)=>[v,i]).reverse().map(([v,i])=>`<div class="tp"><div><b>${esc(v.title||'没有标题')}</b><p class="tiny">${esc(String(v.at||'').replace('T',' ').slice(0,16))} · ${chars(v.body||'')} 字</p></div><div class="row"><button data-ver="${i}">换回这版</button></div></div>`).join('')}</details>`:''}
     <button class="quiet" style="margin-top:14px" data-del="drafts:${esc(d.id)}">删除这份稿子</button></aside></div>`
 }
+const visual=l=>arr(l).length?`<ol class="vis">${l.map(v=>`<li><b>${esc(v.page)}</b><span>${esc(v.show)}${v.text?`<em>「${esc(v.text)}」</em>`:''}</span></li>`).join('')}</ol>`:''
 function suggestions(d){
   const open=newest(D.suggestions).filter(s=>s.draft===d.id&&s.status==='open')
   if(!open.length)return `<div class="empty" style="padding:26px 18px;margin-bottom:12px">AI 的建议会出现在这里，点「采用」才会放进稿子</div>`
   return open.map(s=>{const one=s.target!=='selection'||ED.body.split(s.find||'\0').length===2
-    return `<article class="sug"><h3>${({whole:'整篇写法',title:'换个标题',selection:'改这一段'})[s.target]||'建议'}</h3><p class="muted">${esc(s.why)}</p>${s.target==='selection'?`<div class="t"><del>${esc(s.find)}</del><ins>${esc(s.body)}</ins></div>`:`${s.title?`<p style="margin-top:10px"><b>${esc(s.title)}</b></p>`:''}${s.body?`<div class="t">${esc(s.body)}</div>`:''}`}${evidence(s.sources)}
+    return `<article class="sug"><h3>${({whole:'整篇写法',title:'换个标题',selection:'改这一段',visual:'配图建议'})[s.target]||'建议'}</h3><p class="muted">${esc(s.why)}</p>${s.target==='selection'?`<div class="t"><del>${esc(s.find)}</del><ins>${esc(s.body)}</ins></div>`:`${s.title?`<p style="margin-top:10px"><b>${esc(s.title)}</b></p>`:''}${s.body?`<div class="t">${esc(s.body)}</div>`:''}`}${visual(s.visual)}${evidence(s.sources)}
     ${one?'':'<p class="muted">这段原文你已经改过了，对不上了。</p>'}<div class="foot" style="margin-top:12px"><button class="primary" data-use="${esc(s.id)}" ${one?'':'disabled'}>采用</button><button class="quiet" data-drop="${esc(s.id)}">不用</button></div></article>`}).join('')
 }
 function state(t){const e=$('st');if(e&&ED)e.textContent=`${chars(ED.title)} / 20 字标题 · ${chars(ED.body)} 字正文 · ${t}`}
-function edited(){ED.title=$('ti').value;ED.body=$('bo').value;ED.dirty=true;store.set('unsaved.'+CFG.current+'.'+ED.id,JSON.stringify({title:ED.title,body:ED.body}));state('正在保存…');clearTimeout(timer);timer=setTimeout(flush,700)}
+function edited(){ED.title=$('ti').value;ED.body=$('bo').value;ED.dirty=true;store.set('unsaved.'+CFG.current+'.'+ED.id,JSON.stringify({title:ED.title,body:ED.body,base:ED.base}));state('正在保存…');clearTimeout(timer);timer=setTimeout(flush,700)}
 function flush(extra){   // 一次只存一个；存的时候又打了字，会再存一次
   clearTimeout(timer);const patch=extra&&extra.type?null:extra
   if(!ED||(!ED.dirty&&!patch))return saving
@@ -272,7 +276,7 @@ function flush(extra){   // 一次只存一个；存的时候又打了字，会�
     try{const out=await put(`${A()}drafts/${me.id}.json`,next,me.base),i=D.drafts.findIndex(x=>x.id===me.id);me.base=D.versions[`drafts/${me.id}.json`]=out.version;if(i>=0)D.drafts[i]=next;if(!me.dirty){store.set('unsaved.'+CFG.current+'.'+me.id,'');if(ED===me)state('已保存')}}
     catch(e){me.dirty=true
       if(e.conflict){me.base=e.conflict.version;const cur=e.conflict.current;if(!cur){state('这份稿子已被删除，请复制保存');return}
-        const i=D.drafts.findIndex(x=>x.id===me.id);D.drafts[i]={...cur,id:me.id,versions:[...arr(cur.versions),{at:now(),title:cur.title,body:cur.body}]}
+        const i=D.drafts.findIndex(x=>x.id===me.id);D.drafts[i]={...cur,id:me.id,versions:[...arr(cur.versions),{at:now(),title:cur.title,body:cur.body},...arr(patch?.versions).slice(arr(d.versions).length)]}
         toast('这份稿子在别处被改过。保留了你正在写的，另一版放进「以前的版本」');setTimeout(flush,50)}
       else{state('没有保存成功，字还在，稍后自动再试');if(ED===me)timer=setTimeout(flush,4000)}}
   })
@@ -284,14 +288,14 @@ async function useSuggestion(id){
   const old={at:now(),title:ED.title,body:ED.body}
   if(s.target==='selection'){const parts=ED.body.split(s.find);if(parts.length!==2)return toast('原文已经改过，对不上了');ED.body=parts[0]+s.body+parts[1]}
   else{if(s.title)ED.title=s.title;if(s.target==='whole'&&s.body)ED.body=s.body}
-  ED.dirty=true;await flush({versions:old.title||old.body?[...arr(d.versions),old]:arr(d.versions)})
+  ED.dirty=true;await flush({...(s.target!=='visual'&&(old.title||old.body)?{versions:[...arr(d.versions),old]}:{versions:arr(d.versions)}),...(arr(s.visual).length?{visual:s.visual}:{})})
   if(ED.dirty)return
-  await save('suggestions',{...s,status:'used'});draw();toast('已放进稿子，原来的版本留在「以前的版本」')
+  await save('suggestions',{...s,status:'used'});draw();toast(s.target==='visual'?'配图建议放在稿子旁边了':'已放进稿子，原来的版本留在「以前的版本」')
 }
 
 /* ---------- 弹窗 ---------- */
 function openNote(id){const n=noteOf(id);if(!n)return toast('这篇笔记不在库里')
-  const c=arr(n.comments),d=$('dlg');d.innerHTML=`<div class="dlg" style="padding:0"><div class="top"><div><h2>${esc(n.title)}</h2>${mets(n)}</div><button data-close="1" aria-label="关闭">关闭</button></div><div class="dlg p"><span class="tiny">${day(n.publishedAt)}</span>${pics(n.id).length?`<div class="pics">${pics(n.id).map((u,i)=>`<img src="${esc(u)}" alt="第 ${i+1} 张" loading="lazy">`).join('')}</div>`:''}<div class="body">${esc(n.body||'没有正文')}</div>
+  const c=arr(n.comments),d=$('dlg');d.innerHTML=`<div class="dlg" style="padding:0"><div class="top"><div><h2>${esc(n.title)}</h2>${mets(n)}</div><button data-close="1" aria-label="关闭">关闭</button></div><div class="dlg p"><span class="tiny">${day(n.publishedAt)}${n.type==='video'?' · 视频':''}${arr(n.metricsHistory).filter(h=>h.metrics?.likes!=null).slice(-3).map(h=>` · ${h.at?day(h.at):'更早'}时赞 ${num(h.metrics.likes)}`).join('')}</span>${pics(n.id).length?`<div class="pics">${pics(n.id).map((u,i)=>`<img src="${esc(u)}" alt="第 ${i+1} 张" loading="lazy">`).join('')}</div>`:''}<div class="body">${esc(n.body||'没有正文')}</div>
   <div class="row">${ai('请读者读这篇',`用小红书创作助手，让我的读者试读《${n.title}》`)}${ai('用它的写法写新的',`用小红书创作助手，参考《${n.title}》的写法，写一篇：`)}</div>
   <h3 class="sec">评论 · 已导入 ${c.length} 条</h3>${c.map(x=>`<div class="cm">${esc(x.text||'（图片评论）')}${x.role==='author'?' <span class="chip n">作者</span>':''}${x.likes?` <span class="tiny">赞 ${num(x.likes)}</span>`:''}</div>`).join('')}</div></div>`;d.showModal();d.scrollTop=0}
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()})
@@ -303,7 +307,15 @@ function draw(){
   REFS.clear();if(!(S.tab==='write'&&S.draft))ED=null
   tabs();$('main').innerHTML=D===false?empty('还没有账号','把你的笔记交给 AI，就可以开始了。',ai('让 AI 帮我导入','用小红书创作助手，帮我导入笔记')):D===null?'<div class="sk" style="height:84px;margin-bottom:14px"></div><div class="sk" style="height:320px"></div>'
     :(arr(D.broken).length?`<div class="warn">有 ${D.broken.length} 个文件读不出来：${D.broken.map(esc).join('、')}。让 AI 修一下就好，其他内容不受影响。</div>`:'')+V[S.tab]()
-  if(ED){const u=store.get('unsaved.'+CFG.current+'.'+ED.id);if(u)try{const x=JSON.parse(u);if(x.title!==ED.title||x.body!==ED.body){$('ti').value=x.title;$('bo').value=x.body;edited();toast('找回了上次没保存的字')}}catch{}}
+  if(ED)recover()
+}
+/* 上次没存上的字：稿子没变过就接着写；已经有更新的版本，就收进「以前的版本」，不盖掉新的 */
+function recover(){
+  const k='unsaved.'+CFG.current+'.'+ED.id;let x;try{x=JSON.parse(store.get(k)||'null')}catch{}
+  if(!x||(x.title===ED.title&&x.body===ED.body))return
+  if(x.base===ED.base){$('ti').value=x.title;$('bo').value=x.body;edited();toast('找回了上次没保存的字');return}
+  const me=ED,d=D.drafts.find(y=>y.id===me.id)
+  flush({versions:[...arr(d.versions),{at:now(),title:x.title,body:x.body}]}).then(()=>{if(ED===me&&!me.dirty){draw();toast('上次没保存的字放进了「以前的版本」，现在的稿子没动')}})
 }
 async function go(tab,extra={}){await flush();Object.assign(S,{draft:null},extra,{tab});history.replaceState(null,'','#'+tab);draw();scrollTo(0,0)}
 document.addEventListener('input',e=>{if(e.target.id==='ti'||e.target.id==='bo')edited();if(e.target.id==='sort'){S.sort=e.target.value;draw()}})

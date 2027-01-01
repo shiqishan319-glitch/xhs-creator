@@ -11,13 +11,17 @@
   GET    /bundle/<账号>          这个账号的全部 JSON，一次取回；?rev=<上次的 rev> 没变化时只返回 {"same":true}
   PUT    /vault/<path>.json      写 JSON（只限网页该写的几类；X-Base 对不上当前版本时返回 409，不覆盖）
   DELETE /vault/<path>.json      移到 .trash/，不真删
+  POST   /shutdown               停止服务（--stop 和 --restart 用）
 只监听 127.0.0.1，检查 Host；写入需要 X-Token。只用标准库，Python 3.9 以上。
 """
 import argparse, hashlib, json, mimetypes, os, re, secrets, signal, socket, subprocess, sys, time, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from threading import Lock
+from threading import Lock, Thread
 from urllib.parse import parse_qs, unquote, urlsplit
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import history  # noqa: E402
 
 SIGNATURE = "X-Xhs-Creator"
 KINDS = ("notes", "reports", "readers", "panels", "topics", "drafts", "suggestions")
@@ -28,7 +32,7 @@ DELETABLE = re.compile(rf"accounts/{SAFE}/(reports|readers|panels|topics|drafts|
 CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
        "connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'")
 MAX_BODY = 4 * 1024 * 1024
-LOCK = Lock()
+LOCK, SEEN = Lock(), {}   # SEEN：留底时记住每个文件的修改时间
 
 
 def args():
@@ -85,15 +89,21 @@ def ours(pid):
 
 
 def stop(vault):
-    pid = (read_json(vault / ".runtime.json") or {}).get("pid")
-    if not running_url(vault) or not ours(pid):   # 端口上答话的是我们，pid 也对得上，才动手
+    url = running_url(vault)
+    if not url:
         return False
-    os.kill(int(pid), signal.SIGTERM)
+    try:   # 让服务自己退出：Mac、Linux、Windows 都一样
+        req = urllib.request.Request(url + "shutdown", method="POST", headers={"X-Token": stable_token(vault)})
+        urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req, timeout=3).read()
+    except Exception:   # 1.0 的服务还不认识 /shutdown
+        pid = (read_json(vault / ".runtime.json") or {}).get("pid")
+        if ours(pid):
+            os.kill(int(pid), signal.SIGTERM)
     for _ in range(25):
         time.sleep(0.2)
-        if not ours(pid):
-            break
-    return True
+        if not running_url(vault):
+            return True
+    return False
 
 
 def free_port(start):
@@ -142,6 +152,8 @@ def bundle(vault, account, known=""):
     rev = hashlib.sha1("|".join(stamp).encode()).hexdigest()[:16]
     if rev == known:
         return {"same": True, "rev": rev}
+    with LOCK:
+        history.snapshot(vault, SEEN)
     out = {"rev": rev, "account": read_json(root / "account.json", {}), "versions": {}, "broken": []}
     for kind in KINDS:
         out[kind] = []
@@ -240,6 +252,14 @@ def make_handler(vault, app, token, hosts):
                 write_json(p, data)
                 return self.send(200, {"ok": True, "version": version(p)})
 
+        def do_POST(self):
+            if not self.guard(write=True):
+                return
+            if urlsplit(self.path).path != "/shutdown":
+                return self.send(404, {"error": "not found"})
+            self.send(200, {"ok": True})
+            Thread(target=self.server.shutdown, daemon=True).start()
+
         def do_DELETE(self):
             if not self.guard(write=True):
                 return
@@ -267,6 +287,7 @@ def main():
     if a.restart:
         stop(vault)
     if a.ensure or a.restart:
+        history.snapshot(vault)   # AI 每次动手前都会跑 --ensure，正好把改之前的样子留下来
         url = running_url(vault)
         if url:
             print("RUNNING", url)

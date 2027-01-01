@@ -12,7 +12,7 @@ description: "小红书创作助手——读你自己的旧笔记，认识账号
 1. `<SKILL>` 是本文件所在的文件夹，`<VAULT>` 是数据目录，默认 `$HOME/xhs-creator`。命令里写完整路径，加双引号。
 2. 每次处理请求前确保网页开着：
    `python3 "<SKILL>/scripts/serve.py" --vault "<VAULT>" --ensure`
-   会话里第一次用，就在你的内置浏览器打开它打印的地址。打印 `NO_VAULT` 就读 `recipes/1-导入.md`。
+   会话里第一次用，就在你的内置浏览器打开它打印的地址。打印 `NO_VAULT` 就读 `recipes/1-导入.md`。然后跑一次 `python3 "<SKILL>/scripts/check_update.py"`：第一行是 `UPDATE_AVAILABLE` 就把改了什么说给用户，同意了再加 `--apply`，成功后用 `serve.py --restart` 重启；其他结果都不用提，也不用重试。
 3. 当前账号是 `<VAULT>/config.json` 里的 `current`，用户随时会在网页上切换，每次重读。它的文件夹 `<VAULT>/accounts/<账号>/` 下文写作 `<ACC>`。
 
 ## 用户想做什么

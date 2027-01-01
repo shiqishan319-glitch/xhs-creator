@@ -50,10 +50,18 @@ def from_profile_note(n):
         role = "unknown" if not who or not c.get("authorHash") else "author" if c["authorHash"] == who else "reader"
         comments.append({"id": safe_id(c.get("commentId"), f"c{i + 1}"), "text": c.get("content") or "",
                          "likes": number(c.get("likeCount")) or 0, "role": role})
-    return {"id": safe_id(n.get("noteId"), ""), "title": n.get("title") or "", "body": body,
+    return {"id": safe_id(n.get("noteId"), ""), "type": "video" if n.get("type") == "video" else "image", "title": n.get("title") or "", "body": body,
             "publishedAt": day(n.get("publishedAt")), "tags": list(dict.fromkeys([*(n.get("tags") or []), *topics])), "url": (n.get("noteUrl") or "").split("?")[0],
             "metrics": {k: number(m.get(s)) for k, s in (("likes", "liked"), ("collects", "collected"), ("comments", "comments"), ("shares", "shares"))},
             "comments": comments}
+
+
+def remember_metrics(old, new):
+    """互动数变了，就把旧的连同日期收进 metricsHistory，以后能看出涨了多少。"""
+    before, after = old.get("metrics") or {}, {**(old.get("metrics") or {}), **{a: b for a, b in (new.get("metrics") or {}).items() if b is not None}}
+    if before == after or not any(v is not None for v in before.values()):
+        return old.get("metricsHistory") or []
+    return [*(old.get("metricsHistory") or []), {"at": old.get("metricsAt") or "", "metrics": before}]
 
 
 def merge(old, new):
@@ -84,7 +92,13 @@ def store(root, note):
         c.setdefault("role", "unknown")
     f = root / "notes" / f"{note['id']}.json"
     known = f.is_file()
-    note = merge(load(f), note) if known else {"schema": 1, **note}
+    note.setdefault("metricsAt", time.strftime("%Y-%m-%dT%H:%M:%S"))
+    if known:
+        old = load(f)
+        past = remember_metrics(old, note)
+        note = {**merge(old, note), **({"metricsHistory": past} if past else {})}
+    else:
+        note = {"schema": 1, **note}
     save(f, note)
     return known
 
@@ -97,7 +111,8 @@ def add_picture(root, note_id, src):
     d.mkdir(parents=True, exist_ok=True)
     if any(p.stat().st_size == src.stat().st_size and p.read_bytes() == src.read_bytes() for p in d.iterdir() if p.is_file()):
         return False
-    shutil.copyfile(src, d / f"{len([p for p in d.iterdir() if p.is_file()]) + 1:02d}{src.suffix.lower()}")
+    last = max((int(m[1]) for m in (re.match(r"(\d+)", p.name) for p in d.iterdir()) if m), default=0)   # 接着最大的编号，不按张数算
+    shutil.copyfile(src, d / f"{last + 1:02d}{src.suffix.lower()}")
     return True
 
 
@@ -124,10 +139,13 @@ def import_profile(vault, profile, base, account=None):
     root = ensure_account(vault, account or safe_id(name.lower(), ""), name,
                           {"followers": number(who.get("followers")), "likesAndCollects": number(who.get("likesAndCollections"))})
     new = updated = pics = 0
+    captured = ((profile.get("source") or {}).get("importedAt") or "")[:19]
     for raw in profile["notes"]:
         note = from_profile_note(raw)
         if not note["id"]:
             continue
+        if captured:
+            note["metricsAt"] = captured
         known = store(root, note)
         new, updated = new + (not known), updated + known
         for item in [raw.get("cover") or {}, *(raw.get("images") or [])]:

@@ -14,7 +14,7 @@ def put(rel, data):
 
 
 def note(i, title, body, date, metrics, comments, color, word):
-    put(f"notes/{i}.json", {"title": title, "body": body, "publishedAt": date, "tags": ["一人食", "租房做饭"], "url": "",
+    put(f"notes/{i}.json", {"type": "image", "title": title, "body": body, "publishedAt": date, "tags": ["一人食", "租房做饭"], "url": "",
         "metrics": dict(zip(("likes", "collects", "comments", "shares"), metrics)),
         "comments": [{"id": f"c{k}", "text": t, "likes": l, "role": r} for k, (t, l, r) in enumerate(comments, 1)]})
     m = ACC / "media" / i
@@ -45,6 +45,7 @@ put("reports/20260110-sample.json", {"created": "2026-01-10T10:20:00", "title": 
                   {"text": "在《一口小锅，下班二十分钟吃上热饭》里，你把试错的经过留下来了，读者知道青菜为什么要后放，而不是只记一条规则。", "evidence": [{"noteId": "rice", "quote": "我试过把青菜一起放，会黄。后来改成关火再放，闷两分钟刚好。"}]}],
     "titles": [{"noteId": "rice", "parts": [{"text": "一口小锅", "role": "条件有多简单"}, {"text": "下班二十分钟", "role": "什么时候、要多久"}, {"text": "吃上热饭", "role": "得到什么"}]}],
     "expressions": [{"kind": "句式", "technique": "先否认一个好听的理由，再说真实的那个，语气一下就松了", "application": "开头，或者怕写得像教程的时候", "examples": [{"noteId": "rice", "quote": "不是我会做饭，是我懒得洗第二个锅"}, {"noteId": "fail", "quote": "写下来不是想教谁，是我发现自己每次翻车都怪菜谱"}]}],
+    "covers": [{"noteIds": ["rice", "fridge", "fail", "newyear"], "seen": "纯色底上一只锅，下面只写三四个字", "effect": "一眼知道今天说哪件事，具体怎么做留给标题。四篇放在一起，也认得出是同一个人。"}],
     "structure": {"noteId": "fail", "scope": "全文", "overview": "三次翻车并列，最后才说出共同的原因", "units": [{"label": "两次有原因的", "reading": "每次都是现象加一句原因", "quote": "周一，豆腐碎成渣"}, {"label": "一次没原因的", "reading": "用一句玩笑打断前面的节奏", "quote": "这个没有为什么"}, {"label": "落点", "reading": "从三件小事收到「没等」上", "quote": "其实多半是没等"}]},
     "feedback": [{"theme": "想知道具体的量和锅的大小", "kind": "提问", "quotes": [{"noteId": "rice", "commentId": "c1", "quote": "水和米的比例是多少呀"}, {"noteId": "rice", "commentId": "c2", "quote": "锅是多大的"}]},
                  {"theme": "被「没等」说中了", "kind": "认可", "quotes": [{"noteId": "fail", "commentId": "c2", "quote": "没等这两个字说到我了"}]}],
@@ -69,4 +70,5 @@ put("panels/20260110-friday.json", {"created": "2026-01-10T11:40:00", "title": "
     "replies": [], "interview": [{"from": "author", "to": "kanrenao", "text": "什么样的你会停下来看？"}, {"from": "kanrenao", "text": "你哪次煮砸了？写那次。"}], "failed": [],
     "conclusion": {"summary": "累的人已经被说服了，最后一句很有用。卡住的地方只有一处：土豆要煮到什么程度。", "suggestions": ["「边角变软」后面补一个你自己的判断办法，比如筷子能不能扎进去。先问用量派因为这里不敢动手。", "想让爱看翻车派停下来，可以写一次真的煮砸的经历。没有就不用加。"], "keep": ["先后顺序后面都跟着原因", "结尾只说碗是热的，没有拔高"], "ideas": [{"title": "点外卖的那些周五，我后来算了一笔", "angle": "把外卖和一锅剩菜放在一起比，只比那天晚上的心情"}]}})
 put("suggestions/friday-potato.json", {"created": "2026-01-10T11:50:00", "draft": "friday", "target": "selection", "find": "洋葱等土豆边角变软再放，不然就化没了。", "body": "洋葱等土豆能用筷子扎进去再放，不然就化没了。", "why": "先问用量派不知道「边角变软」是多软，换成一个动手就能判断的办法。你平时不是这么试的话就别用。", "facts": [], "sources": [], "status": "open"})
+put("suggestions/friday-visual.json", {"created": "2026-01-10T11:45:00", "draft": "friday", "target": "visual", "visual": [{"page": "封面", "show": "还是纯色底加一只锅，和前几篇一个样子", "text": "最后三样"}, {"page": "第 2 页", "show": "冰箱最右边那一格，只剩土豆、洋葱、鸡蛋", "text": ""}, {"page": "第 3 页", "show": "三样东西按下锅的先后排成一排", "text": "土豆 → 洋葱 → 鸡蛋"}], "why": "顺着你一直在用的封面，认得出是同一个系列。第 2 页要你拍一张冰箱。", "facts": [], "sources": [], "status": "open"})
 print("OK", OUT)
