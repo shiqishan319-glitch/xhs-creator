@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "market",
+  "type": "image",
+  "title": "晚上八点的菜市场，什么都在打折",
+  "body": "下班去菜市场，其实是捡漏。\n\n八点以后，青菜三块钱一大把，豆腐半价。摊主想收摊，我想省钱，我们都很着急。\n\n缺点是没得挑。昨天只剩莲藕，我就吃了莲藕。",
+  "publishedAt": "2025-11-16T21:10:00",
+  "tags": [
+    "一人食",
+    "租房做饭"
+  ],
+  "url": "",
+  "metrics": {
+    "likes": 530,
+    "collects": 260,
+    "comments": 29,
+    "shares": 58
+  },
+  "comments": [
+    {
+      "id": "c1",
+      "text": "我们都很着急哈哈",
+      "likes": 24,
+      "role": "reader"
+    },
+    {
+      "id": "c2",
+      "text": "我家这边七点就收了",
+      "likes": 6,
+      "role": "reader"
+    }
+  ]
+}

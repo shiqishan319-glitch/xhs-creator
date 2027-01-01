@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "egg",
+  "type": "image",
+  "title": "水煮蛋我煮坏过十几个，现在只看时间",
+  "body": "冷水下锅，水开开始算。\n\n六分钟，黄会流出来。八分钟，软的，但是不流。十分钟，能带去公司，不会弄脏包。\n\n煮完马上过凉水。我以前嫌麻烦不过，壳能剥掉半个蛋。",
+  "publishedAt": "2025-10-19T18:40:00",
+  "tags": [
+    "一人食",
+    "租房做饭"
+  ],
+  "url": "",
+  "metrics": {
+    "likes": 450,
+    "collects": 620,
+    "comments": 31,
+    "shares": 88
+  },
+  "imageText": {
+    "01.jpg": "6 分钟　8 分钟　10 分钟"
+  },
+  "comments": [
+    {
+      "id": "c1",
+      "text": "壳能剥掉半个蛋哈哈哈",
+      "likes": 27,
+      "role": "reader"
+    },
+    {
+      "id": "c2",
+      "text": "冰箱拿出来直接煮吗",
+      "likes": 13,
+      "role": "reader"
+    },
+    {
+      "id": "c3",
+      "text": "八分钟党来了",
+      "likes": 4,
+      "role": "reader"
+    }
+  ]
+}

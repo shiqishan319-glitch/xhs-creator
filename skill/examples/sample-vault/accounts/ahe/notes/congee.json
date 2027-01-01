@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "congee",
+  "type": "image",
+  "title": "感冒那天，我只煮了一锅白粥",
+  "body": "米放少了，煮成了米汤。\n\n也没力气重来，就着半块腐乳喝完了。\n\n睡了一觉，醒来锅还在灶上，没人洗。有点难过，也有点好笑。",
+  "publishedAt": "2025-10-26T22:15:00",
+  "tags": [
+    "一人食",
+    "租房做饭"
+  ],
+  "url": "",
+  "metrics": {
+    "likes": 280,
+    "collects": 51,
+    "comments": 26,
+    "shares": 9
+  },
+  "comments": [
+    {
+      "id": "c1",
+      "text": "快点好起来",
+      "likes": 6,
+      "role": "reader"
+    },
+    {
+      "id": "c2",
+      "text": "最后一句懂的",
+      "likes": 9,
+      "role": "reader"
+    }
+  ]
+}

@@ -150,6 +150,9 @@ class Storage(Base):
             p.write_bytes(c.encode() * 9)
             pics.append(str(p))
         d = self.acc / "media/rice"
+        for old in d.iterdir():
+            old.unlink()
+        (d / "01.svg").write_text("<svg/>", encoding="utf-8")
         self.add(id="rice", imageFiles=pics[:2])
         (d / "01.svg").unlink()
         self.add(id="rice", imageFiles=pics[2:])
@@ -206,7 +209,7 @@ class Pictures(Base):
     def test_trigger_image_must_exist(self):
         p = "panels/20260110-friday.json"
         on = lambda img: self.edit(p, lambda d: (d["target"].update(noteId="rice"), d["reactions"][0].update(triggerImage=img)))  # noqa: E731
-        self.assertEqual(on("01.svg").returncode, 0)
+        self.assertEqual(on("01.jpg").returncode, 0)
         self.assertIn("没有这张图", on("09.jpg").stdout)
 
     def test_visual_suggestion(self):
@@ -238,7 +241,7 @@ class Serve(Base):
     def test_all(self):
         self.assertTrue(run("serve.py", "--vault", self.vault, "--ensure").stdout.startswith("RUNNING"))
         b = json.loads(self.call("GET", "bundle/ahe")[1])
-        self.assertEqual((len(b["notes"]), b["media"]["rice"]), (4, ["01.svg"]))
+        self.assertEqual((len(b["notes"]), b["media"]["rice"]), (10, ["01.jpg", "02.jpg"]))
         self.assertEqual(json.loads(self.call("GET", "bundle/ahe?rev=" + b["rev"])[1])["same"], True)
         T, draft = {"X-Token": self.token}, "vault/accounts/ahe/drafts/friday.json"
         d = next(x for x in b["drafts"] if x["id"] == "friday")
